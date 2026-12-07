@@ -6,25 +6,35 @@ import {
   SANDBOX_CASE,
   SANDBOX_EVIDENCE,
   SANDBOX_GRAPH,
+  SANDBOX_SECONDARY_CASE,
   SANDBOX_TIMELINE,
 } from '../services/sandboxDemoData';
 import { EvidenceIntakePanel } from '../components/EvidenceIntakePanel';
 import { RiskSummaryLine } from '../components/RiskBadgeText';
+import {
+  EmptyState,
+  ErrorState,
+  ForensicTooltip,
+  LoadingState,
+  RiskIndicatorBar,
+  TechnicalLabel,
+  TgButton,
+} from '../components/ui';
 
 const AttackChainCanvas = lazy(() => import('../components/AttackChainCanvas'));
 
 const DETAIL_TABS = [
   { id: 'graph', label: 'Attack Chain' },
-  { id: 'risk', label: 'Risk Breakdown' },
-  { id: 'evidence', label: 'Evidence' },
+  { id: 'risk', label: 'Risk Assessment' },
+  { id: 'evidence', label: 'Evidence Viewer' },
   { id: 'timeline', label: 'Timeline & Notes' },
   { id: 'intake', label: 'Add Artifact' },
 ];
 
-export function InvestigationWorkspace() {
+export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
   const { user, backendStatus, sandboxMode, setSandboxMode } = useAuth();
   const [cases, setCases] = useState([]);
-  const [selectedId, setSelectedId] = useState(null);
+  const [selectedId, setSelectedId] = useState(initialCaseId || null);
   const [selectedCase, setSelectedCase] = useState(null);
   const [evidence, setEvidence] = useState([]);
   const [graph, setGraph] = useState(null);
@@ -35,12 +45,23 @@ export function InvestigationWorkspace() {
   const [newTitle, setNewTitle] = useState('');
   const [creating, setCreating] = useState(false);
   const [noteInput, setNoteInput] = useState('');
+  const [selectedGraphItem, setSelectedGraphItem] = useState(null);
+  const [selectedEvidenceId, setSelectedEvidenceId] = useState(null);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (initialCaseId) {
+      setSelectedId(initialCaseId);
+    }
+  }, [initialCaseId]);
 
   const loadCases = useCallback(async () => {
     if (sandboxMode) {
-      setCases([SANDBOX_CASE]);
-      setSelectedId(SANDBOX_CASE.id);
+      const list = [SANDBOX_CASE, SANDBOX_SECONDARY_CASE];
+      setCases(
+        statusFilter === 'all' ? list : list.filter((item) => item.status === statusFilter)
+      );
+      setSelectedId((prev) => prev || SANDBOX_CASE.id);
       return;
     }
     if (backendStatus !== 'connected' || !user) {
@@ -53,15 +74,15 @@ export function InvestigationWorkspace() {
       const res = await trustgapApi.listInvestigations({ status: statusFilter, per_page: 50 });
       const items = res?.items || [];
       setCases(items);
-      if (items.length > 0 && !selectedId) {
-        setSelectedId(items[0].id);
+      if (items.length > 0) {
+        setSelectedId((prev) => prev || items[0].id);
       }
     } catch (err) {
       setError(err.message);
     } finally {
       setLoadingList(false);
     }
-  }, [backendStatus, sandboxMode, statusFilter, selectedId, user]);
+  }, [backendStatus, sandboxMode, statusFilter, user]);
 
   const loadSelectedDetails = useCallback(async () => {
     if (!selectedId) {
@@ -69,10 +90,17 @@ export function InvestigationWorkspace() {
       return;
     }
     if (sandboxMode) {
-      setSelectedCase(SANDBOX_CASE);
-      setEvidence(SANDBOX_EVIDENCE);
-      setGraph(SANDBOX_GRAPH);
-      setTimeline(SANDBOX_TIMELINE);
+      const isSecondary = selectedId === SANDBOX_SECONDARY_CASE.id;
+      setSelectedCase(isSecondary ? SANDBOX_SECONDARY_CASE : SANDBOX_CASE);
+      setEvidence(isSecondary ? [] : SANDBOX_EVIDENCE);
+      setGraph(
+        isSecondary
+          ? { investigation_id: SANDBOX_SECONDARY_CASE.id, nodes: [], edges: [], reconstructed_sequences: [] }
+          : SANDBOX_GRAPH
+      );
+      setTimeline(isSecondary ? [] : SANDBOX_TIMELINE);
+      setSelectedEvidenceId(isSecondary ? null : SANDBOX_EVIDENCE[0]?.id || null);
+      setSelectedGraphItem(null);
       return;
     }
     if (backendStatus !== 'connected' || !user) return;
@@ -87,6 +115,8 @@ export function InvestigationWorkspace() {
       setEvidence(ev || []);
       setGraph(g);
       setTimeline(tl || []);
+      setSelectedEvidenceId((ev && ev[0]?.id) || null);
+      setSelectedGraphItem(null);
     } catch (err) {
       setError(err.message);
     }
@@ -120,13 +150,14 @@ export function InvestigationWorkspace() {
 
   const handleExportReport = async (format) => {
     if (sandboxMode) {
-      const blob = new Blob([JSON.stringify({ sandbox_case: SANDBOX_CASE, graph: SANDBOX_GRAPH }, null, 2)], {
-        type: 'application/json',
-      });
+      const blob = new Blob(
+        [JSON.stringify({ sandbox_case: selectedCase, evidence, graph }, null, 2)],
+        { type: 'application/json' }
+      );
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `trustgap-sandbox-report.${format === 'pdf' ? 'json' : 'json'}`;
+      a.download = `trustgap-sandbox-report.json`;
       a.click();
       URL.revokeObjectURL(url);
       return;
@@ -163,85 +194,84 @@ export function InvestigationWorkspace() {
 
   if (backendStatus !== 'connected' && !sandboxMode) {
     return (
-      <div className="rounded-lg border border-slate-800 bg-[#131C2E] p-8 text-center">
-        <h2 className="text-lg font-semibold text-white">Rust Backend Not Connected</h2>
-        <p className="mx-auto mt-2 max-w-xl text-sm text-slate-400">
+      <div className="mx-auto max-w-3xl border border-[#343832] bg-[#171916] p-8">
+        <TechnicalLabel>RUST BACKEND REQUIRED</TechnicalLabel>
+        <h2 className="mt-2 font-display text-xl font-semibold text-[#E8E9E4]">
+          Rust Backend Not Connected
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-[#A1A59D]">
           Start the TRUSTGAP Rust backend and PostgreSQL database via Docker Compose, or configure
-          your API endpoint under Connection &amp; Auth. TRUSTGAP never displays fabricated live
-          threat results when the backend is unavailable.
+          your API endpoint in Settings. TRUSTGAP never displays fabricated live threat results
+          when the backend is unavailable.
         </p>
-        <div className="mt-5 flex flex-wrap justify-center gap-3">
-          <button
-            type="button"
-            onClick={() => setSandboxMode(true)}
-            className="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500"
-          >
+        <div className="mt-6 flex flex-wrap gap-3">
+          <TgButton variant="primary" onClick={() => setSandboxMode(true)}>
             Inspect Labeled Sandbox Dataset
-          </button>
+          </TgButton>
+          {onOpenSettings && (
+            <TgButton variant="secondary" onClick={onOpenSettings}>
+              Configure Connection
+            </TgButton>
+          )}
         </div>
       </div>
     );
   }
 
+  const activeEvidence = evidence.find((ev) => ev.id === selectedEvidenceId) || evidence[0] || null;
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {sandboxMode && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-700/50 bg-amber-950/25 px-4 py-2.5 text-xs text-amber-200">
+        <div className="flex flex-wrap items-center justify-between gap-3 border border-[#D4A05C]/50 bg-[#20231F] px-4 py-2.5 text-xs text-[#D4A05C]">
           <span>
-            SANDBOX DATASET ACTIVE — Viewing static demonstration artifacts. Connect the Rust
-            backend for live URL, DNS, TLS, RDAP, OCR, QR, and correlation jobs.
+            SANDBOX DATASET ACTIVE — Inspecting static demonstration cases. Connect the Rust backend
+            for live URL, DNS, TLS, RDAP, OCR, QR, and correlation jobs.
           </span>
           <button
             type="button"
             onClick={() => setSandboxMode(false)}
-            className="font-semibold text-amber-300 hover:underline"
+            className="font-semibold text-[#E8E9E4] hover:underline cursor-pointer"
           >
             Exit Sandbox
           </button>
         </div>
       )}
 
-      {error && (
-        <div className="rounded border border-red-900/60 bg-red-950/30 px-4 py-2.5 text-xs text-red-400">
-          {error}
-        </div>
-      )}
+      {error && <ErrorState message={error} onRetry={loadSelectedDetails} />}
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Left Case Queue */}
-        <section className="lg:col-span-4 space-y-3">
+      {/* 3-Region Forensic Workspace */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        {/* LEFT REGION: Compact Case Queue & Evidence Artifacts Nav */}
+        <aside className="xl:col-span-3 space-y-3">
           {!sandboxMode && user && (
-            <form onSubmit={handleCreateCase} className="flex gap-2">
+            <form onSubmit={handleCreateCase} className="flex gap-1.5">
               <input
                 type="text"
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
-                placeholder="New investigation title..."
-                className="flex-1 rounded-md border border-slate-700 bg-[#131C2E] px-3 py-2 text-sm text-slate-100 focus:border-blue-500 focus:outline-none"
+                placeholder="New case title..."
+                className="min-w-0 flex-1 rounded-[3px] border border-[#343832] bg-[#171916] px-2.5 py-1.5 text-xs text-[#E8E9E4] focus:border-[#C8D76A] focus:outline-none"
                 aria-label="New investigation title"
               />
-              <button
-                type="submit"
-                disabled={creating}
-                className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-500 whitespace-nowrap"
-              >
+              <TgButton type="submit" size="sm" disabled={creating}>
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Open Case</span>
-              </button>
+                <span>Open</span>
+              </TgButton>
             </form>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex gap-1 rounded border border-slate-800 bg-[#131C2E] p-1 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex gap-1 border border-[#343832] bg-[#171916] p-0.5 text-[11px]">
               {['all', 'requires_review', 'completed'].map((st) => (
                 <button
                   key={st}
                   type="button"
                   onClick={() => setStatusFilter(st)}
-                  className={`rounded px-2.5 py-1 capitalize whitespace-nowrap ${
+                  className={`rounded-[2px] px-2 py-1 capitalize whitespace-nowrap cursor-pointer ${
                     statusFilter === st
-                      ? 'bg-slate-800 text-white font-medium'
-                      : 'text-slate-400 hover:text-slate-200'
+                      ? 'bg-[#20231F] text-[#C8D76A] font-medium'
+                      : 'text-[#A1A59D] hover:text-[#E8E9E4]'
                   }`}
                 >
                   {st.replace('_', ' ')}
@@ -252,17 +282,20 @@ export function InvestigationWorkspace() {
             <button
               type="button"
               onClick={loadCases}
-              className="rounded border border-slate-800 bg-[#131C2E] p-1.5 text-slate-400 hover:text-white"
+              className="rounded-[2px] border border-[#343832] bg-[#171916] p-1.5 text-[#A1A59D] hover:text-[#E8E9E4] cursor-pointer"
               aria-label="Refresh investigations"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loadingList ? 'animate-spin' : ''}`} />
             </button>
           </div>
 
-          <div className="divide-y divide-slate-800 rounded-lg border border-slate-800 bg-[#131C2E]">
+          <div className="divide-y divide-[#343832] border border-[#343832] bg-[#171916]">
+            <div className="px-3.5 py-2 bg-[#101110]">
+              <TechnicalLabel>CASE QUEUE ({cases.length})</TechnicalLabel>
+            </div>
             {cases.length === 0 ? (
-              <div className="px-4 py-8 text-center text-xs text-slate-500">
-                No investigations yet. Open a case or submit an artifact to begin.
+              <div className="px-4 py-8 text-center text-xs text-[#737970]">
+                No investigations yet.
               </div>
             ) : (
               cases.map((item) => {
@@ -272,11 +305,11 @@ export function InvestigationWorkspace() {
                     key={item.id}
                     type="button"
                     onClick={() => setSelectedId(item.id)}
-                    className={`block w-full px-4 py-3 text-left transition-colors ${
-                      active ? 'bg-[#182338]' : 'hover:bg-slate-800/40'
+                    className={`block w-full px-3.5 py-3 text-left transition-colors cursor-pointer ${
+                      active ? 'bg-[#20231F]' : 'hover:bg-[#20231F]/50'
                     }`}
                   >
-                    <div className="truncate text-sm font-semibold text-slate-100">
+                    <div className="truncate font-display text-xs font-semibold text-[#E8E9E4]">
                       {item.title}
                     </div>
                     <div className="mt-1">
@@ -286,8 +319,8 @@ export function InvestigationWorkspace() {
                         confidence={item.confidence_level}
                       />
                     </div>
-                    <div className="mt-1 text-xs text-slate-500">
-                      {item.status.replace('_', ' ')} ·{' '}
+                    <div className="mt-1 font-mono-tabular text-[10px] text-[#737970]">
+                      {String(item.status || '').replace('_', ' ')} ·{' '}
                       {new Date(item.updated_at).toLocaleDateString()}
                     </div>
                   </button>
@@ -295,20 +328,58 @@ export function InvestigationWorkspace() {
               })
             )}
           </div>
-        </section>
 
-        {/* Right Forensic Workspace */}
-        <section className="lg:col-span-8 space-y-4">
+          {/* Case Evidence Artifact Quick Index */}
+          {selectedCase && (
+            <div className="divide-y divide-[#343832] border border-[#343832] bg-[#171916]">
+              <div className="px-3.5 py-2 bg-[#101110]">
+                <TechnicalLabel>CASE ARTIFACTS ({evidence.length})</TechnicalLabel>
+              </div>
+              {evidence.length === 0 ? (
+                <div className="px-3.5 py-4 text-xs text-[#737970]">No artifacts attached.</div>
+              ) : (
+                evidence.map((ev) => (
+                  <button
+                    key={ev.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedEvidenceId(ev.id);
+                      setActiveTab('evidence');
+                    }}
+                    className={`flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs hover:bg-[#20231F] cursor-pointer ${
+                      activeEvidence?.id === ev.id && activeTab === 'evidence' ? 'bg-[#20231F]' : ''
+                    }`}
+                  >
+                    <span className="truncate text-[#E8E9E4]">
+                      {ev.source_label || ev.evidence_type}
+                    </span>
+                    <span className="font-mono-tabular text-[10px] text-[#7896AE] shrink-0">
+                      {ev.evidence_type}
+                    </span>
+                  </button>
+                ))
+              )}
+            </div>
+          )}
+        </aside>
+
+        {/* CENTER REGION: Investigation Header, Graph Canvas, Risk, Evidence Viewer */}
+        <section className="xl:col-span-6 space-y-4 min-w-0">
           {selectedCase ? (
             <>
-              <div className="rounded-lg border border-slate-800 bg-[#131C2E] p-5">
+              <div className="border border-[#343832] bg-[#171916] p-5">
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div>
-                    <h2 className="text-lg font-bold text-white">{selectedCase.title}</h2>
+                  <div className="min-w-0 flex-1">
+                    <TechnicalLabel>CASE ID {selectedCase.id.slice(0, 8).toUpperCase()}</TechnicalLabel>
+                    <h2 className="mt-1 font-display text-lg font-semibold text-[#E8E9E4]">
+                      {selectedCase.title}
+                    </h2>
                     {selectedCase.description && (
-                      <p className="mt-1 text-sm text-slate-400">{selectedCase.description}</p>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#A1A59D]">
+                        {selectedCase.description}
+                      </p>
                     )}
-                    <div className="mt-2.5">
+                    <div className="mt-3">
                       <RiskSummaryLine
                         level={selectedCase.overall_risk_level}
                         score={selectedCase.overall_risk_score}
@@ -318,37 +389,37 @@ export function InvestigationWorkspace() {
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
+                    <TgButton
+                      variant="secondary"
+                      size="sm"
                       onClick={() => handleExportReport('json')}
-                      className="inline-flex items-center gap-1.5 rounded border border-slate-700 bg-[#182338] px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap"
                     >
                       <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Export JSON</span>
-                    </button>
+                      <span>JSON</span>
+                    </TgButton>
                     {!sandboxMode && (
-                      <button
-                        type="button"
+                      <TgButton
+                        variant="primary"
+                        size="sm"
                         onClick={() => handleExportReport('pdf')}
-                        className="inline-flex items-center gap-1.5 rounded bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500 whitespace-nowrap"
                       >
                         <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Export PDF</span>
-                      </button>
+                        <span>PDF Report</span>
+                      </TgButton>
                     )}
                   </div>
                 </div>
 
-                <div className="mt-4 flex flex-wrap gap-1 border-t border-slate-800 pt-3">
+                <div className="mt-4 flex flex-wrap gap-1 border-t border-[#343832] pt-3">
                   {DETAIL_TABS.map((t) => (
                     <button
                       key={t.id}
                       type="button"
                       onClick={() => setActiveTab(t.id)}
-                      className={`rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
+                      className={`rounded-[2px] px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer ${
                         activeTab === t.id
-                          ? 'bg-blue-600 text-white'
-                          : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                          ? 'bg-[#C8D76A] text-[#101110] font-semibold'
+                          : 'text-[#A1A59D] hover:bg-[#20231F] hover:text-[#E8E9E4]'
                       }`}
                     >
                       {t.label}
@@ -358,40 +429,43 @@ export function InvestigationWorkspace() {
               </div>
 
               {activeTab === 'graph' && (
-                <Suspense
-                  fallback={
-                    <div className="rounded-lg border border-slate-800 bg-[#131C2E] p-12 text-center text-sm text-slate-400">
-                      Loading attack chain visualizer...
-                    </div>
-                  }
-                >
-                  <AttackChainCanvas graph={graph} />
+                <Suspense fallback={<LoadingState label="Loading attack chain canvas..." />}>
+                  <AttackChainCanvas
+                    graph={graph}
+                    hideInternalInspector
+                    onSelectItem={setSelectedGraphItem}
+                  />
                 </Suspense>
               )}
 
               {activeTab === 'risk' && (
-                <div className="space-y-4 rounded-lg border border-slate-800 bg-[#131C2E] p-5">
-                  <h3 className="text-sm font-semibold text-white">
-                    Explainable Risk &amp; Confidence Breakdown
-                  </h3>
-                  <p className="text-sm text-slate-300">
-                    {selectedCase.risk_summary?.explanation ||
-                      'Submit artifacts to compute a 6-category risk profile.'}
-                  </p>
+                <div className="space-y-5 border border-[#343832] bg-[#171916] p-5">
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="font-display text-sm font-semibold text-[#E8E9E4]">
+                        Explainable Risk &amp; Confidence Assessment
+                      </h3>
+                      <ForensicTooltip
+                        term="Analytical Confidence"
+                        definition="Measures evidence completeness and provider coverage separately from threat severity."
+                      />
+                    </div>
+                    <p className="mt-2 text-xs leading-relaxed text-[#A1A59D]">
+                      {selectedCase.risk_summary?.explanation ||
+                        'Submit artifacts to compute the weighted 6-category risk profile.'}
+                    </p>
+                  </div>
 
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="space-y-4 border-t border-[#343832] pt-4">
                     {(selectedCase.risk_summary?.categories || []).map((cat) => (
-                      <div
-                        key={cat.category}
-                        className="rounded border border-slate-800 bg-[#0B1120] p-3.5"
-                      >
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-semibold text-slate-200">{cat.category}</span>
-                          <span className="font-mono-tabular text-slate-300">
-                            {cat.score.toFixed(0)}/100 · {cat.status}
-                          </span>
-                        </div>
-                        <p className="mt-1.5 text-xs text-slate-400">{cat.explanation}</p>
+                      <div key={cat.category} className="space-y-1.5">
+                        <RiskIndicatorBar
+                          label={cat.category}
+                          score={cat.score}
+                          status={cat.status}
+                          weight={cat.weight}
+                        />
+                        <p className="text-xs text-[#A1A59D]">{cat.explanation}</p>
                       </div>
                     ))}
                   </div>
@@ -399,80 +473,96 @@ export function InvestigationWorkspace() {
               )}
 
               {activeTab === 'evidence' && (
-                <div className="rounded-lg border border-slate-800 bg-[#131C2E] overflow-hidden">
-                  <div className="border-b border-slate-800 px-4 py-3 text-sm font-semibold text-white">
-                    Submitted Evidence ({evidence.length})
+                <div className="border border-[#343832] bg-[#171916]">
+                  <div className="border-b border-[#343832] px-4 py-3 flex items-center justify-between">
+                    <TechnicalLabel>SPLIT EVIDENCE VIEWER ({evidence.length})</TechnicalLabel>
+                    {!sandboxMode && activeEvidence && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await trustgapApi.deleteEvidence(activeEvidence.id);
+                          loadSelectedDetails();
+                        }}
+                        className="inline-flex items-center gap-1 text-[11px] text-[#D85D55] hover:underline cursor-pointer"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                        <span>Delete Selected</span>
+                      </button>
+                    )}
                   </div>
-                  {evidence.length === 0 ? (
-                    <div className="p-8 text-center text-xs text-slate-500">
+
+                  {!activeEvidence ? (
+                    <div className="p-8 text-center text-xs text-[#737970]">
                       No evidence items submitted for this investigation.
                     </div>
                   ) : (
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left text-xs">
-                        <thead className="border-b border-slate-800 bg-[#0B1120] text-slate-400">
-                          <tr>
-                            <th className="px-4 py-2.5 font-medium">Type</th>
-                            <th className="px-4 py-2.5 font-medium">Source</th>
-                            <th className="px-4 py-2.5 font-medium">Provenance</th>
-                            <th className="px-4 py-2.5 font-medium text-right">Action</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-800">
-                          {evidence.map((ev) => (
-                            <tr key={ev.id} className="hover:bg-slate-800/30">
-                              <td className="px-4 py-2.5 font-mono-tabular text-slate-300">
-                                {ev.evidence_type}
-                              </td>
-                              <td className="px-4 py-2.5 text-slate-200">
-                                <div className="font-medium">{ev.source_label || 'Artifact'}</div>
-                                {ev.raw_content && (
-                                  <div className="max-w-md truncate font-mono-tabular text-slate-400">
-                                    {ev.raw_content}
-                                  </div>
-                                )}
-                              </td>
-                              <td className="px-4 py-2.5 text-slate-400">{ev.provenance}</td>
-                              <td className="px-4 py-2.5 text-right">
-                                {!sandboxMode && (
-                                  <button
-                                    type="button"
-                                    onClick={async () => {
-                                      await trustgapApi.deleteEvidence(ev.id);
-                                      loadSelectedDetails();
-                                    }}
-                                    className="rounded p-1 text-slate-400 hover:text-red-400"
-                                    aria-label="Delete evidence"
-                                  >
-                                    <Trash2 className="h-3.5 w-3.5" />
-                                  </button>
-                                )}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                    <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#343832]">
+                      <div className="p-4 space-y-3">
+                        <TechnicalLabel>ORIGINAL EVIDENCE</TechnicalLabel>
+                        <div className="text-xs font-semibold text-[#E8E9E4]">
+                          {activeEvidence.source_label || 'Submitted Artifact'}
+                        </div>
+                        <div className="font-mono-tabular text-[11px] text-[#737970]">
+                          {activeEvidence.evidence_type} · {activeEvidence.provenance} ·{' '}
+                          {new Date(activeEvidence.created_at).toLocaleString()}
+                        </div>
+                        <pre className="overflow-x-auto whitespace-pre-wrap border border-[#343832] bg-[#101110] p-3 font-mono-tabular text-xs text-[#E8E9E4]">
+                          {activeEvidence.raw_content || 'Binary artifact stored safely in evidence vault.'}
+                        </pre>
+                      </div>
+
+                      <div className="p-4 space-y-3">
+                        <TechnicalLabel>EXTRACTED SIGNALS &amp; INDICATORS</TechnicalLabel>
+                        {activeEvidence.extracted_text && (
+                          <div className="border border-[#343832] bg-[#101110] p-3 text-xs text-[#A1A59D]">
+                            {activeEvidence.extracted_text}
+                          </div>
+                        )}
+                        {(activeEvidence.indicators || []).length > 0 && (
+                          <div className="space-y-1">
+                            <div className="text-[11px] text-[#737970] font-mono-tabular">
+                              INDICATORS
+                            </div>
+                            <ul className="space-y-1 font-mono-tabular text-xs text-[#C8D76A]">
+                              {activeEvidence.indicators.map((ind, idx) => (
+                                <li key={idx} className="break-all">
+                                  {ind}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                        {(activeEvidence.explanations || []).length > 0 && (
+                          <div className="space-y-1">
+                            <div className="text-[11px] text-[#737970] font-mono-tabular">
+                              DETECTION EXPLANATIONS
+                            </div>
+                            <ul className="space-y-1 text-xs text-[#A1A59D]">
+                              {activeEvidence.explanations.map((exp, idx) => (
+                                <li key={idx}>• {exp}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>
               )}
 
               {activeTab === 'timeline' && (
-                <div className="space-y-4 rounded-lg border border-slate-800 bg-[#131C2E] p-5">
-                  <h3 className="text-sm font-semibold text-white">Investigation Timeline</h3>
-                  <ul className="space-y-3">
+                <div className="space-y-4 border border-[#343832] bg-[#171916] p-5">
+                  <TechnicalLabel>CHRONOLOGICAL CASE TIMELINE</TechnicalLabel>
+                  <ul className="space-y-2.5">
                     {timeline.map((ev) => (
-                      <li
-                        key={ev.id}
-                        className="rounded border border-slate-800 bg-[#0B1120] p-3 text-xs"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-slate-400">
-                          <span className="font-semibold text-slate-200">{ev.title}</span>
-                          <span className="font-mono-tabular">
+                      <li key={ev.id} className="border border-[#343832] bg-[#101110] p-3.5 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold text-[#E8E9E4]">{ev.title}</span>
+                          <span className="font-mono-tabular text-[11px] text-[#737970]">
                             {ev.provenance} · {new Date(ev.occurred_at).toLocaleString()}
                           </span>
                         </div>
-                        <p className="mt-1 text-slate-400">{ev.description}</p>
+                        <p className="mt-1.5 text-[#A1A59D]">{ev.description}</p>
                       </li>
                     ))}
                   </ul>
@@ -484,14 +574,11 @@ export function InvestigationWorkspace() {
                         value={noteInput}
                         onChange={(e) => setNoteInput(e.target.value)}
                         placeholder="Add investigator note..."
-                        className="flex-1 rounded-md border border-slate-700 bg-[#0B1120] px-3 py-2 text-xs text-slate-100 focus:border-blue-500 focus:outline-none"
+                        className="flex-1 rounded-[3px] border border-[#343832] bg-[#101110] px-3 py-2 text-xs text-[#E8E9E4] focus:border-[#C8D76A] focus:outline-none"
                       />
-                      <button
-                        type="submit"
-                        className="rounded-md bg-slate-800 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-700"
-                      >
+                      <TgButton type="submit" variant="secondary" size="sm">
                         Save Note
-                      </button>
+                      </TgButton>
                     </form>
                   )}
                 </div>
@@ -500,6 +587,7 @@ export function InvestigationWorkspace() {
               {activeTab === 'intake' && (
                 <EvidenceIntakePanel
                   investigationId={selectedId}
+                  onOpenSettings={onOpenSettings}
                   onAnalysisFinished={() => {
                     loadSelectedDetails();
                     loadCases();
@@ -508,11 +596,116 @@ export function InvestigationWorkspace() {
               )}
             </>
           ) : (
-            <div className="rounded-lg border border-slate-800 bg-[#131C2E] p-12 text-center text-sm text-slate-400">
-              Select an investigation from the left queue or open a new case.
-            </div>
+            <EmptyState
+              title="Select an Investigation"
+              description="Choose a case from the left queue or open a new investigation."
+            />
           )}
         </section>
+
+        {/* RIGHT REGION: Selected Node/Indicator Inspector & Findings Context */}
+        <aside className="xl:col-span-3 space-y-4">
+          <div className="border border-[#343832] bg-[#171916] p-4 space-y-3">
+            <TechnicalLabel>CONTEXT INSPECTOR</TechnicalLabel>
+
+            {selectedGraphItem?.kind === 'edge' ? (
+              <div className="space-y-2.5 border-t border-[#343832] pt-3 text-xs">
+                <div className="font-mono-tabular text-[#C8D76A]">
+                  {selectedGraphItem.item.relationship_type}
+                </div>
+                <div className="text-[#A1A59D]">
+                  Basis:{' '}
+                  <span className="text-[#E8E9E4]">
+                    {selectedGraphItem.item.is_inferred ? 'Inferred Association' : 'Verified'}
+                  </span>{' '}
+                  · {Math.round((selectedGraphItem.item.confidence || 0) * 100)}%
+                </div>
+                <p className="leading-relaxed text-[#E8E9E4]">
+                  {selectedGraphItem.item.rationale}
+                </p>
+              </div>
+            ) : selectedGraphItem?.kind === 'node' ? (
+              <div className="space-y-2.5 border-t border-[#343832] pt-3 text-xs">
+                <div className="font-mono-tabular text-[#7896AE]">
+                  {selectedGraphItem.item.node_type} ·{' '}
+                  {selectedGraphItem.item.is_verified ? 'Verified' : 'Inferred'}
+                </div>
+                <div className="break-all font-mono-tabular text-sm text-[#E8E9E4]">
+                  {selectedGraphItem.item.label}
+                </div>
+                <div className="text-[#A1A59D]">
+                  Severity:{' '}
+                  <span className="text-[#E8E9E4]">{selectedGraphItem.item.severity}</span>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2.5 border-t border-[#343832] pt-3 text-xs">
+                <div className="font-medium text-[#E8E9E4]">Reconstructed Sequences</div>
+                {(graph?.reconstructed_sequences || []).length === 0 ? (
+                  <p className="text-[#737970]">
+                    Select a node or edge in the Attack Chain graph to inspect provenance.
+                  </p>
+                ) : (
+                  <ul className="space-y-2">
+                    {graph.reconstructed_sequences.map((seq, idx) => (
+                      <li
+                        key={idx}
+                        className="border border-[#343832] bg-[#101110] p-2.5 font-mono-tabular text-[11px] leading-relaxed text-[#A1A59D]"
+                      >
+                        {seq.join(' -> ')}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
+
+          {selectedCase?.risk_summary && (
+            <div className="border border-[#343832] bg-[#171916] p-4 space-y-3 text-xs">
+              <TechnicalLabel>SIGNALS &amp; ACTIONS</TechnicalLabel>
+
+              {(selectedCase.risk_summary.negative_indicators || []).length > 0 && (
+                <div className="space-y-1 border-t border-[#343832] pt-3">
+                  <div className="font-mono-tabular text-[10px] text-[#D85D55]">
+                    RISK INDICATORS
+                  </div>
+                  <ul className="space-y-1 text-[#A1A59D]">
+                    {selectedCase.risk_summary.negative_indicators.map((item, i) => (
+                      <li key={i}>• {item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {(selectedCase.risk_summary.missing_evidence || []).length > 0 && (
+                <div className="space-y-1 border-t border-[#343832] pt-3">
+                  <div className="font-mono-tabular text-[10px] text-[#D4A05C]">
+                    MISSING / UNAVAILABLE
+                  </div>
+                  <ul className="space-y-1 text-[#A1A59D]">
+                    {selectedCase.risk_summary.missing_evidence.map((item, i) => (
+                      <li key={i}>• {item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {(selectedCase.risk_summary.recommended_actions || []).length > 0 && (
+                <div className="space-y-1 border-t border-[#343832] pt-3">
+                  <div className="font-mono-tabular text-[10px] text-[#C8D76A]">
+                    RECOMMENDED NEXT STEPS
+                  </div>
+                  <ul className="space-y-1 text-[#E8E9E4]">
+                    {selectedCase.risk_summary.recommended_actions.map((item, i) => (
+                      <li key={i}>• {item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+        </aside>
       </div>
     </div>
   );

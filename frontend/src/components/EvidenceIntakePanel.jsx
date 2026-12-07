@@ -1,25 +1,37 @@
 import { useCallback, useState } from 'react';
-import { FileUp, Globe, MessageSquare, QrCode } from 'lucide-react';
+import {
+  FileText,
+  Globe,
+  Image,
+  Mail,
+  MessageSquare,
+  QrCode,
+  UploadCloud,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useJobPolling } from '../hooks/useJobPolling';
 import { trustgapApi } from '../services/apiClient';
+import { TechnicalLabel, TgButton } from './ui';
 
 const MODES = [
-  { id: 'url', label: 'URL Analysis', Icon: Globe },
-  { id: 'message', label: 'Message / Email', Icon: MessageSquare },
-  { id: 'file', label: 'Document / Screenshot', Icon: FileUp },
-  { id: 'qr', label: 'QR Code Image', Icon: QrCode },
+  { id: 'url', label: 'URL', Icon: Globe },
+  { id: 'message', label: 'Message', Icon: MessageSquare },
+  { id: 'email', label: 'Email', Icon: Mail },
+  { id: 'screenshot', label: 'Screenshot', Icon: Image },
+  { id: 'document', label: 'Document', Icon: FileText },
+  { id: 'qr', label: 'QR Code', Icon: QrCode },
 ];
 
-export function EvidenceIntakePanel({ investigationId, onAnalysisFinished }) {
+export function EvidenceIntakePanel({ investigationId, onAnalysisFinished, onOpenSettings }) {
   const { backendStatus, user } = useAuth();
   const [mode, setMode] = useState('url');
   const [urlInput, setUrlInput] = useState('');
   const [messageInput, setMessageInput] = useState('');
   const [headersInput, setHeadersInput] = useState('');
-  const [channel, setChannel] = useState('message');
   const [sourceLabel, setSourceLabel] = useState('');
+  const [targetCaseId, setTargetCaseId] = useState(investigationId || '');
   const [file, setFile] = useState(null);
+  const [dragActive, setDragActive] = useState(false);
   const [activeJobId, setActiveJobId] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -33,7 +45,26 @@ export function EvidenceIntakePanel({ investigationId, onAnalysisFinished }) {
 
   const { job } = useJobPolling(activeJobId, handleJobDone);
 
+  const isFileMode = ['screenshot', 'document', 'qr'].includes(mode);
   const disabled = backendStatus !== 'connected' || !user || submitting;
+  const effectiveInvestigationId = investigationId || targetCaseId.trim() || null;
+
+  const acceptForMode =
+    mode === 'qr'
+      ? 'image/png,image/jpeg,image/webp'
+      : mode === 'screenshot'
+        ? 'image/png,image/jpeg,image/webp'
+        : '.pdf,.txt,.eml,.png,.jpg,.jpeg,.webp';
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setDragActive(false);
+    const dropped = e.dataTransfer?.files?.[0];
+    if (dropped) {
+      setFile(dropped);
+      setError('');
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -45,22 +76,22 @@ export function EvidenceIntakePanel({ investigationId, onAnalysisFinished }) {
       let jobRes;
       if (mode === 'url') {
         jobRes = await trustgapApi.analyzeUrl({
-          investigation_id: investigationId || null,
+          investigation_id: effectiveInvestigationId,
           url: urlInput.trim(),
           source_label: sourceLabel.trim() || null,
         });
-      } else if (mode === 'message') {
+      } else if (mode === 'message' || mode === 'email') {
         jobRes = await trustgapApi.analyzeMessage({
-          investigation_id: investigationId || null,
+          investigation_id: effectiveInvestigationId,
           content: messageInput,
-          channel,
-          headers: headersInput.trim() || null,
+          channel: mode === 'email' ? 'email' : 'message',
+          headers: mode === 'email' ? headersInput.trim() || null : null,
           source_label: sourceLabel.trim() || null,
         });
       } else {
-        if (!file) throw new Error('Select a file to upload.');
+        if (!file) throw new Error('Select or drop a file artifact to analyze.');
         const fd = new FormData();
-        if (investigationId) fd.append('investigation_id', investigationId);
+        if (effectiveInvestigationId) fd.append('investigation_id', effectiveInvestigationId);
         if (sourceLabel.trim()) fd.append('source_label', sourceLabel.trim());
         fd.append('file', file);
         jobRes =
@@ -83,159 +114,223 @@ export function EvidenceIntakePanel({ investigationId, onAnalysisFinished }) {
   };
 
   return (
-    <div className="rounded-lg border border-slate-800 bg-[#131C2E] p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+    <div className="border border-[#343832] bg-[#171916] p-6">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#343832] pb-5">
         <div>
-          <h3 className="text-base font-semibold text-white">Evidence Intake</h3>
-          <p className="text-xs text-slate-400">
-            Submit artifacts to the Rust analysis queue. Returns a tracked job ID immediately.
+          <TechnicalLabel>EVIDENCE SUBMISSION</TechnicalLabel>
+          <h3 className="mt-1 font-display text-lg font-semibold text-[#E8E9E4]">
+            Start or Extend an Investigation
+          </h3>
+          <p className="mt-1 text-xs text-[#A1A59D]">
+            Artifacts enter the Rust background analysis pipeline with SSRF, MIME, and provenance
+            enforcement.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-1 rounded-md border border-slate-800 bg-[#0B1120] p-1">
-          {MODES.map(({ id, label, Icon }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => {
-                setMode(id);
-                setError('');
-              }}
-              className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
-                mode === id
-                  ? 'bg-blue-600 text-white'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{label}</span>
-            </button>
-          ))}
+        {/* Clean segmented artifact selector */}
+        <div
+          className="flex flex-wrap gap-1 border border-[#343832] bg-[#101110] p-1"
+          role="tablist"
+          aria-label="Evidence type"
+        >
+          {MODES.map(({ id, label, Icon }) => {
+            const active = mode === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  setMode(id);
+                  setFile(null);
+                  setError('');
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                  active
+                    ? 'bg-[#C8D76A] text-[#101110] font-semibold'
+                    : 'text-[#A1A59D] hover:text-[#E8E9E4]'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {backendStatus !== 'connected' || !user ? (
-        <div className="mt-4 rounded border border-amber-800/50 bg-amber-950/20 px-4 py-3 text-xs text-amber-300">
-          Live evidence submission requires an active connection and authenticated session with the
-          TRUSTGAP Rust backend.
+      {(backendStatus !== 'connected' || !user) && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border border-[#D4A05C]/40 bg-[#20231F] px-4 py-3 text-xs text-[#D4A05C]">
+          <span>
+            Live submission requires a connected Rust backend and authenticated session.
+          </span>
+          {onOpenSettings && (
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              className="font-semibold text-[#E8E9E4] hover:underline cursor-pointer"
+            >
+              Open Settings
+            </button>
+          )}
         </div>
-      ) : null}
+      )}
 
-      <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-        <div>
-          <label className="block text-xs font-medium text-slate-300">
-            Source Label (optional)
-          </label>
-          <input
-            type="text"
-            value={sourceLabel}
-            onChange={(e) => setSourceLabel(e.target.value)}
-            placeholder="e.g., WhatsApp HR message, Onboarding portal URL"
-            className="mt-1 w-full rounded-md border border-slate-700 bg-[#0B1120] px-3 py-2 text-sm text-slate-100 focus:border-blue-500 focus:outline-none"
-          />
-        </div>
-
+      <form onSubmit={handleSubmit} className="mt-5 space-y-5">
         {mode === 'url' && (
           <div>
-            <label className="block text-xs font-medium text-slate-300">Suspicious URL</label>
+            <label className="block text-xs font-medium text-[#A1A59D]">Suspicious URL</label>
             <input
               type="url"
               required
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
               placeholder="https://example-portal.tld/verify"
-              className="mt-1 w-full rounded-md border border-slate-700 bg-[#0B1120] px-3 py-2 font-mono-tabular text-sm text-slate-100 focus:border-blue-500 focus:outline-none"
+              className="mt-1.5 w-full rounded-[3px] border border-[#343832] bg-[#101110] px-3 py-2.5 font-mono-tabular text-sm text-[#E8E9E4] focus:border-[#C8D76A] focus:outline-none"
             />
           </div>
         )}
 
-        {mode === 'message' && (
-          <div className="space-y-3">
-            <div className="flex items-center gap-3">
-              <label className="text-xs font-medium text-slate-300">Channel:</label>
-              <select
-                value={channel}
-                onChange={(e) => setChannel(e.target.value)}
-                className="rounded border border-slate-700 bg-[#0B1120] px-2.5 py-1 text-xs text-slate-200"
-              >
-                <option value="message">SMS / Chat</option>
-                <option value="email">Email</option>
-              </select>
-            </div>
+        {(mode === 'message' || mode === 'email') && (
+          <div className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-300">Message Content</label>
+              <label className="block text-xs font-medium text-[#A1A59D]">
+                {mode === 'email' ? 'Email Body Content' : 'SMS / WhatsApp / Chat Transcript'}
+              </label>
               <textarea
                 required
                 rows={5}
                 value={messageInput}
                 onChange={(e) => setMessageInput(e.target.value)}
-                placeholder="Paste suspicious email body, SMS, or WhatsApp transcript..."
-                className="mt-1 w-full rounded-md border border-slate-700 bg-[#0B1120] px-3 py-2 text-sm text-slate-100 focus:border-blue-500 focus:outline-none"
+                placeholder={
+                  mode === 'email'
+                    ? 'Paste the suspicious email text or phishing notice...'
+                    : 'Paste suspicious SMS, WhatsApp, or job recruitment message...'
+                }
+                className="mt-1.5 w-full rounded-[3px] border border-[#343832] bg-[#101110] px-3 py-2.5 text-sm text-[#E8E9E4] focus:border-[#C8D76A] focus:outline-none"
               />
             </div>
-            {channel === 'email' && (
+
+            {mode === 'email' && (
               <div>
-                <label className="block text-xs font-medium text-slate-300">
-                  Raw Email Headers (optional)
+                <label className="block text-xs font-medium text-[#A1A59D]">
+                  Raw Email Headers (optional — SPF / DKIM / Reply-To analysis)
                 </label>
                 <textarea
                   rows={3}
                   value={headersInput}
                   onChange={(e) => setHeadersInput(e.target.value)}
                   placeholder="From: ...&#10;Reply-To: ...&#10;Authentication-Results: ..."
-                  className="mt-1 w-full rounded-md border border-slate-700 bg-[#0B1120] px-3 py-2 font-mono-tabular text-xs text-slate-100 focus:border-blue-500 focus:outline-none"
+                  className="mt-1.5 w-full rounded-[3px] border border-[#343832] bg-[#101110] px-3 py-2 font-mono-tabular text-xs text-[#E8E9E4] focus:border-[#C8D76A] focus:outline-none"
                 />
               </div>
             )}
           </div>
         )}
 
-        {(mode === 'file' || mode === 'qr') && (
+        {isFileMode && (
           <div>
-            <label className="block text-xs font-medium text-slate-300">
+            <label className="block text-xs font-medium text-[#A1A59D] mb-1.5">
               {mode === 'qr'
-                ? 'Upload QR Image (PNG, JPEG, WEBP)'
-                : 'Upload Screenshot or Document (PNG, JPEG, WEBP, PDF, TXT, EML)'}
+                ? 'QR Code Image (PNG, JPEG, WEBP)'
+                : mode === 'screenshot'
+                  ? 'Conversation or Payment Screenshot (PNG, JPEG, WEBP)'
+                  : 'Document or Email File (PDF, EML, TXT, PNG, JPEG)'}
             </label>
-            <input
-              type="file"
-              required
-              accept={
-                mode === 'qr'
-                  ? 'image/png,image/jpeg,image/webp'
-                  : '.png,.jpg,.jpeg,.webp,.pdf,.txt,.eml'
-              }
-              onChange={(e) => setFile(e.target.files?.[0] || null)}
-              className="mt-1.5 block w-full text-sm text-slate-300 file:mr-4 file:rounded-md file:border-0 file:bg-slate-800 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-slate-100 hover:file:bg-slate-700"
-            />
+            <label
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragActive(true);
+              }}
+              onDragLeave={() => setDragActive(false)}
+              onDrop={handleDrop}
+              className={`flex flex-col items-center justify-center border px-5 py-8 text-center cursor-pointer transition-colors ${
+                dragActive
+                  ? 'border-[#C8D76A] bg-[#20231F]'
+                  : 'border-dashed border-[#343832] bg-[#101110] hover:border-[#737970]'
+              }`}
+            >
+              <UploadCloud className="h-6 w-6 text-[#A1A59D]" aria-hidden="true" />
+              <div className="mt-2 text-xs font-medium text-[#E8E9E4]">
+                {file ? file.name : 'Drop artifact here or click to browse'}
+              </div>
+              <div className="mt-1 font-mono-tabular text-[11px] text-[#737970]">
+                Magic-byte verified · SHA-256 hashed · {acceptForMode}
+              </div>
+              <input
+                type="file"
+                accept={acceptForMode}
+                onChange={(e) => setFile(e.target.files?.[0] || null)}
+                className="sr-only"
+              />
+            </label>
           </div>
         )}
 
+        {/* Optional Analysis Settings */}
+        <div className="grid grid-cols-1 gap-4 border-t border-[#343832] pt-4 sm:grid-cols-2">
+          <div>
+            <label className="block text-xs font-medium text-[#A1A59D]">
+              Source Label (optional)
+            </label>
+            <input
+              type="text"
+              value={sourceLabel}
+              onChange={(e) => setSourceLabel(e.target.value)}
+              placeholder="e.g., WhatsApp HR message, Onboarding portal"
+              className="mt-1.5 w-full rounded-[3px] border border-[#343832] bg-[#101110] px-3 py-2 text-xs text-[#E8E9E4] focus:border-[#C8D76A] focus:outline-none"
+            />
+          </div>
+
+          {!investigationId && (
+            <div>
+              <label className="block text-xs font-medium text-[#A1A59D]">
+                Attach to Investigation ID (optional)
+              </label>
+              <input
+                type="text"
+                value={targetCaseId}
+                onChange={(e) => setTargetCaseId(e.target.value)}
+                placeholder="Leave blank to open a new case"
+                className="mt-1.5 w-full rounded-[3px] border border-[#343832] bg-[#101110] px-3 py-2 font-mono-tabular text-xs text-[#E8E9E4] focus:border-[#C8D76A] focus:outline-none"
+              />
+            </div>
+          )}
+        </div>
+
         {error && (
-          <div className="rounded border border-red-900/60 bg-red-950/30 px-3 py-2 text-xs text-red-400">
+          <div className="border border-[#D85D55]/50 bg-[#D85D55]/10 px-3.5 py-2.5 text-xs text-[#D85D55]">
             {error}
           </div>
         )}
 
         {job && (
-          <div className="rounded border border-slate-700 bg-[#0B1120] px-3.5 py-2.5 text-xs">
-            <div className="flex items-center justify-between text-slate-300">
-              <span className="font-mono-tabular">Job {job.job_id.slice(0, 8)}</span>
-              <span className="font-mono-tabular">
+          <div className="border border-[#343832] bg-[#101110] px-4 py-3 text-xs space-y-2">
+            <div className="flex items-center justify-between text-[#E8E9E4]">
+              <span className="font-mono-tabular">JOB {job.job_id.slice(0, 8)}</span>
+              <span className="font-mono-tabular text-[#C8D76A]">
                 {job.status} · {job.progress_percent}%
               </span>
             </div>
-            <div className="mt-1 text-slate-400">Stage: {job.current_stage}</div>
+            <div className="h-1 w-full bg-[#171916]">
+              <div
+                className="h-full bg-[#C8D76A] transition-all duration-300"
+                style={{ width: `${job.progress_percent || 0}%` }}
+              />
+            </div>
+            <div className="font-mono-tabular text-[11px] text-[#737970]">
+              STAGE: {job.current_stage}
+            </div>
           </div>
         )}
 
-        <button
-          type="submit"
-          disabled={disabled}
-          className="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {submitting ? 'Queuing Analysis...' : 'Run Security Analysis'}
-        </button>
+        <div className="flex items-center justify-between gap-4 pt-1">
+          <TechnicalLabel>SERVER-SIDE DETERMINISTIC + SEMANTIC PIPELINE</TechnicalLabel>
+          <TgButton type="submit" variant="primary" disabled={disabled}>
+            {submitting ? 'Queuing Analysis...' : 'Begin Investigation'}
+          </TgButton>
+        </div>
       </form>
     </div>
   );

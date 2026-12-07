@@ -1,59 +1,31 @@
-import { AlertTriangle, CheckCircle2, HelpCircle, ShieldAlert } from 'lucide-react';
-
-const LEVEL_MAP = {
-  low: {
-    label: 'Low Risk',
-    color: 'text-emerald-400',
-    Icon: CheckCircle2,
-  },
-  moderate: {
-    label: 'Moderate Risk',
-    color: 'text-amber-400',
-    Icon: AlertTriangle,
-  },
-  high: {
-    label: 'High Risk',
-    color: 'text-red-400',
-    Icon: ShieldAlert,
-  },
-  critical: {
-    label: 'Critical Risk',
-    color: 'text-red-500',
-    Icon: ShieldAlert,
-  },
-  insufficient_evidence: {
-    label: 'Insufficient Evidence',
-    color: 'text-slate-400',
-    Icon: HelpCircle,
-  },
-};
+import { RISK_VISUALS } from './ui';
 
 export function RiskSummaryLine({ level, score, confidence }) {
-  const cfg = LEVEL_MAP[level] || LEVEL_MAP.insufficient_evidence;
+  const cfg = RISK_VISUALS[level] || RISK_VISUALS.insufficient_evidence;
   const Icon = cfg.Icon;
 
   return (
     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
-      <span className={`inline-flex items-center gap-1.5 font-semibold ${cfg.color}`}>
+      <span className={`inline-flex items-center gap-1.5 font-semibold ${cfg.textClass}`}>
         <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>{cfg.label}</span>
       </span>
       {typeof score === 'number' && level !== 'insufficient_evidence' && (
         <>
-          <span className="text-slate-600" aria-hidden="true">
-            ·
+          <span className="text-[#343832]" aria-hidden="true">
+            /
           </span>
-          <span className="font-mono-tabular text-slate-300">
+          <span className="font-mono-tabular text-[#E8E9E4]">
             Score {score.toFixed(1)}/100
           </span>
         </>
       )}
       {typeof confidence === 'number' && (
         <>
-          <span className="text-slate-600" aria-hidden="true">
-            ·
+          <span className="text-[#343832]" aria-hidden="true">
+            /
           </span>
-          <span className="font-mono-tabular text-slate-400">
+          <span className="font-mono-tabular text-[#A1A59D]">
             Confidence {Math.round(confidence * 100)}%
           </span>
         </>

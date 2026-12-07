@@ -13,6 +13,9 @@ export const ENDPOINTS = {
     logout: '/api/v1/auth/logout',
     me: '/api/v1/auth/me',
   },
+  overview: '/api/v1/overview',
+  evidenceLibrary: '/api/v1/evidence',
+  reportsList: '/api/v1/reports',
   investigations: {
     list: '/api/v1/investigations',
     detail: (id) => `/api/v1/investigations/${id}`,
@@ -207,6 +210,9 @@ export const trustgapApi = {
     return apiRequest(`${ENDPOINTS.intelligence.search}?${qs.toString()}`, { signal });
   },
 
+  getOverview: (signal) => apiRequest(ENDPOINTS.overview, { signal }),
+  listAllEvidence: (signal) => apiRequest(ENDPOINTS.evidenceLibrary, { signal }),
+  listReports: (signal) => apiRequest(ENDPOINTS.reportsList, { signal }),
   generateReport: (investigationId, format, signal) =>
     apiRequest(ENDPOINTS.investigations.report(investigationId), {
       method: 'POST',

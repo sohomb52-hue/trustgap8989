@@ -1,10 +1,19 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { getApiBaseUrl, setApiBaseUrl } from '../services/apiClient';
+import { TechnicalLabel, TgButton } from './ui';
 
 export function AuthPanel() {
-  const { user, backendStatus, sandboxMode, setSandboxMode, refreshConnection, login, register } =
-    useAuth();
+  const {
+    user,
+    backendStatus,
+    sandboxMode,
+    setSandboxMode,
+    refreshConnection,
+    login,
+    register,
+    logout,
+  } = useAuth();
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -37,12 +46,15 @@ export function AuthPanel() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div className="rounded-lg border border-slate-800 bg-[#131C2E] p-6">
-        <h2 className="text-lg font-semibold text-white">Rust API Connection</h2>
-        <p className="mt-1 text-sm text-slate-400">
-          TRUSTGAP executes all authentication, SSRF protection, threat analysis, and risk scoring
-          on the Rust backend. Configure your backend endpoint below.
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div className="border border-[#343832] bg-[#171916] p-6">
+        <TechnicalLabel>BACKEND CONNECTION &amp; POLICY</TechnicalLabel>
+        <h2 className="mt-1.5 font-display text-lg font-semibold text-[#E8E9E4]">
+          Rust Investigation Engine Endpoint
+        </h2>
+        <p className="mt-1.5 text-sm leading-relaxed text-[#A1A59D]">
+          Authentication, SSRF protection, DNS/RDAP/TLS inspection, correlation, and risk scoring
+          execute exclusively in the Rust backend. Configure the server base URL below.
         </p>
 
         <form onSubmit={handleSaveApiUrl} className="mt-4 flex flex-col gap-3 sm:flex-row">
@@ -50,27 +62,24 @@ export function AuthPanel() {
             type="url"
             value={apiUrlInput}
             onChange={(e) => setApiUrlInput(e.target.value)}
-            className="flex-1 rounded-md border border-slate-700 bg-[#0B1120] px-3 py-2 font-mono-tabular text-sm text-slate-100 focus:border-blue-500 focus:outline-none"
+            className="flex-1 rounded-[3px] border border-[#343832] bg-[#101110] px-3 py-2 font-mono-tabular text-sm text-[#E8E9E4] focus:border-[#C8D76A] focus:outline-none"
             placeholder="http://localhost:8080"
             aria-label="Rust API Base URL"
           />
-          <button
-            type="submit"
-            className="rounded-md bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 hover:bg-slate-700 whitespace-nowrap"
-          >
+          <TgButton type="submit" variant="secondary">
             Test Connection
-          </button>
+          </TgButton>
         </form>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
-          <span>
-            Current status:{' '}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#343832] pt-3.5 text-xs">
+          <span className="font-mono-tabular text-[#A1A59D]">
+            STATUS:{' '}
             <strong
               className={
-                backendStatus === 'connected' ? 'text-emerald-400' : 'text-amber-400'
+                backendStatus === 'connected' ? 'text-[#C8D76A]' : 'text-[#D4A05C]'
               }
             >
-              {backendStatus}
+              {backendStatus.toUpperCase()}
             </strong>
           </span>
 
@@ -78,7 +87,7 @@ export function AuthPanel() {
             <button
               type="button"
               onClick={() => setSandboxMode(!sandboxMode)}
-              className="text-blue-400 hover:underline font-medium"
+              className="font-medium text-[#7896AE] hover:underline cursor-pointer"
             >
               {sandboxMode ? 'Exit Sandbox Dataset' : 'Preview with Labeled Sandbox Dataset'}
             </button>
@@ -86,61 +95,86 @@ export function AuthPanel() {
         </div>
       </div>
 
-      {!user && backendStatus === 'connected' && (
-        <div className="rounded-lg border border-slate-800 bg-[#131C2E] p-6">
-          <div className="flex items-center gap-2 border-b border-slate-800 pb-4">
-            <button
-              type="button"
-              onClick={() => setMode('login')}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium ${
-                mode === 'login'
-                  ? 'bg-blue-600 text-white'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              Sign In
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode('register')}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium ${
-                mode === 'register'
-                  ? 'bg-blue-600 text-white'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              Create Account
-            </button>
+      {user ? (
+        <div className="border border-[#343832] bg-[#171916] p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <TechnicalLabel>ACTIVE SESSION</TechnicalLabel>
+            <div className="mt-1 font-display text-base font-semibold text-[#E8E9E4]">
+              {user.display_name}
+            </div>
+            <div className="font-mono-tabular text-xs text-[#A1A59D]">
+              {user.email} · Role: {user.role}
+            </div>
           </div>
+          <TgButton variant="secondary" size="sm" onClick={logout}>
+            Sign Out
+          </TgButton>
+        </div>
+      ) : (
+        <div className="border border-[#343832] bg-[#171916] p-6">
+          <div className="flex items-center justify-between gap-4 border-b border-[#343832] pb-4">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setMode('login')}
+                className={`rounded-[3px] px-3 py-1.5 text-xs font-medium cursor-pointer ${
+                  mode === 'login'
+                    ? 'bg-[#C8D76A] text-[#101110] font-semibold'
+                    : 'text-[#A1A59D] hover:text-[#E8E9E4]'
+                }`}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode('register')}
+                className={`rounded-[3px] px-3 py-1.5 text-xs font-medium cursor-pointer ${
+                  mode === 'register'
+                    ? 'bg-[#C8D76A] text-[#101110] font-semibold'
+                    : 'text-[#A1A59D] hover:text-[#E8E9E4]'
+                }`}
+              >
+                Create Account
+              </button>
+            </div>
+            <TechnicalLabel>ARGON2ID + CSRF SESSION</TechnicalLabel>
+          </div>
+
+          {backendStatus !== 'connected' && (
+            <div className="mt-4 border border-[#D4A05C]/40 bg-[#20231F] px-3.5 py-2.5 text-xs text-[#D4A05C]">
+              Backend unreachable. Start the Rust server or enable the Labeled Sandbox Dataset above
+              to inspect demonstration cases.
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="mt-4 space-y-4">
             {mode === 'register' && (
               <div>
-                <label className="block text-xs font-medium text-slate-300">Display Name</label>
+                <label className="block text-xs font-medium text-[#A1A59D]">Display Name</label>
                 <input
                   type="text"
                   required
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-700 bg-[#0B1120] px-3 py-2 text-sm text-slate-100 focus:border-blue-500 focus:outline-none"
+                  className="mt-1.5 w-full rounded-[3px] border border-[#343832] bg-[#101110] px-3 py-2 text-sm text-[#E8E9E4] focus:border-[#C8D76A] focus:outline-none"
                 />
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-medium text-slate-300">Email</label>
+              <label className="block text-xs font-medium text-[#A1A59D]">Email</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-700 bg-[#0B1120] px-3 py-2 text-sm text-slate-100 focus:border-blue-500 focus:outline-none"
+                className="mt-1.5 w-full rounded-[3px] border border-[#343832] bg-[#101110] px-3 py-2 text-sm text-[#E8E9E4] focus:border-[#C8D76A] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300">
-                Password {mode === 'register' ? '(min 10 chars)' : ''}
+              <label className="block text-xs font-medium text-[#A1A59D]">
+                Password {mode === 'register' ? '(minimum 10 characters)' : ''}
               </label>
               <input
                 type="password"
@@ -148,27 +182,27 @@ export function AuthPanel() {
                 minLength={mode === 'register' ? 10 : 1}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-700 bg-[#0B1120] px-3 py-2 text-sm text-slate-100 focus:border-blue-500 focus:outline-none"
+                className="mt-1.5 w-full rounded-[3px] border border-[#343832] bg-[#101110] px-3 py-2 text-sm text-[#E8E9E4] focus:border-[#C8D76A] focus:outline-none"
               />
             </div>
 
             {error && (
-              <div className="rounded border border-red-900/60 bg-red-950/30 px-3 py-2 text-xs text-red-400">
+              <div className="border border-[#D85D55]/50 bg-[#D85D55]/10 px-3 py-2 text-xs text-[#D85D55]">
                 {error}
               </div>
             )}
 
-            <button
+            <TgButton
               type="submit"
-              disabled={submitting}
-              className="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+              variant="primary"
+              disabled={submitting || backendStatus !== 'connected'}
             >
               {submitting
                 ? 'Authenticating...'
                 : mode === 'login'
                   ? 'Sign In'
                   : 'Register Account'}
-            </button>
+            </TgButton>
           </form>
         </div>
       )}

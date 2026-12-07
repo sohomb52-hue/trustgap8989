@@ -1,10 +1,10 @@
 // Explicitly labeled Sandbox Inspection Dataset used ONLY when the user opts into
-// previewing the UI layout while the Rust backend is disconnected.
+// previewing the workspace while the Rust backend is unreachable.
 export const SANDBOX_CASE = {
   id: '00000000-0000-4000-8000-000000000101',
   title: 'Impersonated Internship Onboarding & Registration Fee',
   description:
-    'Sandbox demonstration case illustrating how TRUSTGAP correlates an SMS recruitment lure, a lookalike onboarding portal, and an upfront UPI payment request.',
+    'Sandbox demonstration case showing how TRUSTGAP correlates an SMS recruitment lure, a lookalike onboarding portal, and an upfront UPI payment request.',
   status: 'requires_review',
   overall_risk_level: 'high',
   overall_risk_score: 76.4,
@@ -17,7 +17,7 @@ export const SANDBOX_CASE = {
     overall_risk_score: 76.4,
     confidence_level: 0.86,
     explanation:
-      'Overall risk is high (76.4/100) with 86% analytical confidence. Multiple deterministic rules and shared indicator links connect the initial SMS lure to an advance-fee payment URI.',
+      'Overall risk is high (76.4/100) with 86% analytical confidence. Multiple deterministic rules and shared indicator links connect the initial message lure to an advance-fee payment URI.',
     categories: [
       {
         category: 'Technical Reputation',
@@ -59,7 +59,7 @@ export const SANDBOX_CASE = {
         score: 68,
         weight: 0.1,
         status: 'high',
-        explanation: '6 verified and 2 inferred edges connect 3 separate evidence submissions.',
+        explanation: 'Verified and inferred edges connect 3 separate evidence submissions.',
       },
     ],
     positive_indicators: ['Transport TLS certificate chain present (encryption only, not trust).'],
@@ -70,33 +70,92 @@ export const SANDBOX_CASE = {
     missing_evidence: [
       'External reputation provider checks unavailable in offline sandbox.',
     ],
+    recommended_actions: [
+      'Do not pay registration or onboarding deposits via UPI or personal accounts.',
+      'Verify internship correspondence exclusively through the company official careers domain.',
+      'Preserve original message headers and payment handles for fraud reporting.',
+    ],
+  },
+};
+
+export const SANDBOX_SECONDARY_CASE = {
+  id: '00000000-0000-4000-8000-000000000102',
+  title: 'Spoofed Parcel Customs Clearance SMS & Redirect Chain',
+  description:
+    'Secondary sandbox case linking an SMS tracking notice through two HTTP redirects to a credential-harvesting billing form.',
+  status: 'completed',
+  overall_risk_level: 'moderate',
+  overall_risk_score: 52.0,
+  confidence_level: 0.74,
+  tags: ['sms-phishing', 'redirect-chain'],
+  created_at: '2026-12-06T18:10:00Z',
+  updated_at: '2026-12-06T18:19:00Z',
+  risk_summary: {
+    overall_risk_level: 'moderate',
+    overall_risk_score: 52.0,
+    confidence_level: 0.74,
+    explanation: 'Moderate risk driven by URL shortener hop and customs fee wording; external VT check unavailable.',
+    categories: [],
+    positive_indicators: [],
+    negative_indicators: ['URL shortener obscures destination domain.'],
+    missing_evidence: ['Email headers not applicable for SMS artifact.'],
   },
 };
 
 export const SANDBOX_EVIDENCE = [
   {
     id: 'ev-sms-1',
+    investigation_id: SANDBOX_CASE.id,
+    investigation_title: SANDBOX_CASE.title,
     evidence_type: 'message',
     source_label: 'WhatsApp HR Recruiter Message',
     raw_content:
       'Urgent: Your internship offer is shortlisted. Complete verification at https://careers-portal-onboarding.example/apply within 24 hours.',
+    extracted_text:
+      'Urgent: Your internship offer is shortlisted. Complete verification at https://careers-portal-onboarding.example/apply within 24 hours.',
+    extracted_links: ['https://careers-portal-onboarding.example/apply'],
+    indicators: ['urgency_pressure', 'fake_job_internship', 'careers-portal-onboarding.example'],
+    explanations: [
+      'Applies artificial 24-hour deadline to discourage independent verification.',
+      'Matches recruitment scam lure phrasing combined with non-corporate link.',
+    ],
     provenance: 'user_provided',
+    analysis_status: 'completed',
     created_at: '2026-12-07T04:15:12Z',
   },
   {
     id: 'ev-url-2',
+    investigation_id: SANDBOX_CASE.id,
+    investigation_title: SANDBOX_CASE.title,
     evidence_type: 'url',
     source_label: 'careers-portal-onboarding.example',
     raw_content: 'https://careers-portal-onboarding.example/apply',
-    provenance: 'user_provided',
+    extracted_text: 'HTTP 200 · TLS certificate issued 6 days ago · RDAP age: 9 days.',
+    extracted_links: ['https://careers-portal-onboarding.example/apply'],
+    indicators: ['careers-portal-onboarding.example', '198.51.100.42'],
+    explanations: [
+      'Domain registered 9 days prior to submission.',
+      'Contains brand-impersonation keywords outside official corporate suffixes.',
+    ],
+    provenance: 'verified',
+    analysis_status: 'completed',
     created_at: '2026-12-07T04:17:40Z',
   },
   {
     id: 'ev-qr-3',
+    investigation_id: SANDBOX_CASE.id,
+    investigation_title: SANDBOX_CASE.title,
     evidence_type: 'qr_code',
     source_label: 'Registration Deposit QR Screenshot',
     raw_content: 'upi://pay?pa=onboarding-desk@bank&am=1500',
+    extracted_text: 'Payable refundable onboarding deposit: INR 1500. Scan QR within 30 mins.',
+    extracted_links: [],
+    indicators: ['upi://pay?pa=onboarding-desk@bank&am=1500'],
+    explanations: [
+      'QR matrix decoded directly to an unverified personal/merchant UPI payment URI.',
+    ],
     provenance: 'user_provided',
+    analysis_status: 'completed',
     created_at: '2026-12-07T04:20:05Z',
   },
 ];
@@ -204,6 +263,7 @@ export const SANDBOX_GRAPH = {
 export const SANDBOX_TIMELINE = [
   {
     id: 'tl-1',
+    investigation_id: SANDBOX_CASE.id,
     event_type: 'case_created',
     title: 'Investigation Opened',
     description: 'Initial social-engineering triage case opened.',
@@ -212,6 +272,7 @@ export const SANDBOX_TIMELINE = [
   },
   {
     id: 'tl-2',
+    investigation_id: SANDBOX_CASE.id,
     event_type: 'evidence_added',
     title: 'WhatsApp Message & URL Correlated',
     description: 'Extracted lookalike onboarding URL and 9-day domain age signal.',
@@ -220,10 +281,77 @@ export const SANDBOX_TIMELINE = [
   },
   {
     id: 'tl-3',
+    investigation_id: SANDBOX_CASE.id,
     event_type: 'analysis_completed',
     title: 'Attack Chain Reconstructed',
     description: 'Connected recruitment lure, lookalike domain, and UPI deposit URI.',
     provenance: 'inferred',
     occurred_at: '2026-12-07T04:22:00Z',
+  },
+];
+
+export const SANDBOX_OVERVIEW = {
+  metrics: {
+    total_investigations: 2,
+    high_risk_findings: 1,
+    pending_analysis: 0,
+  },
+  recent_investigations: [SANDBOX_CASE, SANDBOX_SECONDARY_CASE],
+  recent_indicators: [
+    {
+      id: 'ind-1',
+      investigation_id: SANDBOX_CASE.id,
+      indicator_type: 'domain',
+      normalized_value: 'careers-portal-onboarding.example',
+      source: 'url_engine',
+      confidence: 0.99,
+      severity: 'high',
+      is_verified: true,
+      first_seen: '2026-12-07T04:17:40Z',
+    },
+    {
+      id: 'ind-2',
+      investigation_id: SANDBOX_CASE.id,
+      indicator_type: 'payment_uri',
+      normalized_value: 'upi://pay?pa=onboarding-desk@bank&am=1500',
+      source: 'qr_decoder',
+      confidence: 0.98,
+      severity: 'critical',
+      is_verified: true,
+      first_seen: '2026-12-07T04:20:05Z',
+    },
+    {
+      id: 'ind-3',
+      investigation_id: SANDBOX_SECONDARY_CASE.id,
+      indicator_type: 'url',
+      normalized_value: 'https://parcel-clearance-notice.example/pay',
+      source: 'redirect_inspector',
+      confidence: 0.91,
+      severity: 'moderate',
+      is_verified: true,
+      first_seen: '2026-12-06T18:14:00Z',
+    },
+  ],
+  recent_activity: SANDBOX_TIMELINE,
+};
+
+export const SANDBOX_REPORTS = [
+  {
+    id: 'rep-sandbox-001',
+    investigation_id: SANDBOX_CASE.id,
+    investigation_title: SANDBOX_CASE.title,
+    risk_level: 'high',
+    status: 'requires_review',
+    format: 'json',
+    created_at: '2026-12-07T04:22:30Z',
+  },
+  {
+    id: 'rep-sandbox-002',
+    investigation_id: SANDBOX_SECONDARY_CASE.id,
+    investigation_title: SANDBOX_SECONDARY_CASE.title,
+    risk_level: 'moderate',
+    status: 'completed',
+    format: 'pdf',
+    created_at: '2026-12-06T18:20:00Z',
   },
 ];

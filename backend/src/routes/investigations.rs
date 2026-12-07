@@ -579,3 +579,273 @@ pub async fn get_report(
     let json_val: Option<serde_json::Value> = row.get("report_json");
     Ok(Json(json_val.unwrap_or_else(|| json!({}))).into_response())
 }
+
+pub async fn get_overview(
+    State(state): State<AppState>,
+    auth: AuthContext,
+) -> AppResult<Json<serde_json::Value>> {
+    let all_access = auth.user.role.can_access_all_investigations();
+
+    let counts = if all_access {
+        sqlx::query(
+            r#"
+            SELECT
+                COUNT(*)::bigint AS total_investigations,
+                COUNT(*) FILTER (WHERE overall_risk_level IN ('high', 'critical'))::bigint AS high_risk_count,
+                COUNT(*) FILTER (WHERE status IN ('new', 'processing'))::bigint AS pending_count
+            FROM investigations
+            "#,
+        )
+        .fetch_one(&state.db)
+        .await?
+    } else {
+        sqlx::query(
+            r#"
+            SELECT
+                COUNT(*)::bigint AS total_investigations,
+                COUNT(*) FILTER (WHERE overall_risk_level IN ('high', 'critical'))::bigint AS high_risk_count,
+                COUNT(*) FILTER (WHERE status IN ('new', 'processing'))::bigint AS pending_count
+            FROM investigations
+            WHERE owner_id = $1
+            "#,
+        )
+        .bind(auth.user.id)
+        .fetch_one(&state.db)
+        .await?
+    };
+
+    let recent_cases = if all_access {
+        sqlx::query(
+            r#"
+            SELECT id, owner_id, title, description, status, overall_risk_level,
+                   overall_risk_score, confidence_level, risk_summary, tags, created_at, updated_at
+            FROM investigations
+            ORDER BY updated_at DESC
+            LIMIT 6
+            "#,
+        )
+        .fetch_all(&state.db)
+        .await?
+    } else {
+        sqlx::query(
+            r#"
+            SELECT id, owner_id, title, description, status, overall_risk_level,
+                   overall_risk_score, confidence_level, risk_summary, tags, created_at, updated_at
+            FROM investigations
+            WHERE owner_id = $1
+            ORDER BY updated_at DESC
+            LIMIT 6
+            "#,
+        )
+        .bind(auth.user.id)
+        .fetch_all(&state.db)
+        .await?
+    };
+
+    let recent_indicators = if all_access {
+        sqlx::query(
+            r#"
+            SELECT id, investigation_id, indicator_type, normalized_value, source, confidence, severity, is_verified, first_seen
+            FROM extracted_indicators
+            ORDER BY first_seen DESC
+            LIMIT 8
+            "#,
+        )
+        .fetch_all(&state.db)
+        .await?
+    } else {
+        sqlx::query(
+            r#"
+            SELECT ei.id, ei.investigation_id, ei.indicator_type, ei.normalized_value, ei.source, ei.confidence, ei.severity, ei.is_verified, ei.first_seen
+            FROM extracted_indicators ei
+            INNER JOIN investigations inv ON inv.id = ei.investigation_id
+            WHERE inv.owner_id = $1
+            ORDER BY ei.first_seen DESC
+            LIMIT 8
+            "#,
+        )
+        .bind(auth.user.id)
+        .fetch_all(&state.db)
+        .await?
+    };
+
+    let recent_activity = if all_access {
+        sqlx::query(
+            r#"
+            SELECT id, investigation_id, event_type, title, description, provenance, occurred_at
+            FROM investigation_timeline
+            ORDER BY occurred_at DESC
+            LIMIT 8
+            "#,
+        )
+        .fetch_all(&state.db)
+        .await?
+    } else {
+        sqlx::query(
+            r#"
+            SELECT tl.id, tl.investigation_id, tl.event_type, tl.title, tl.description, tl.provenance, tl.occurred_at
+            FROM investigation_timeline tl
+            INNER JOIN investigations inv ON inv.id = tl.investigation_id
+            WHERE inv.owner_id = $1
+            ORDER BY tl.occurred_at DESC
+            LIMIT 8
+            "#,
+        )
+        .bind(auth.user.id)
+        .fetch_all(&state.db)
+        .await?
+    };
+
+    Ok(Json(json!({
+        "metrics": {
+            "total_investigations": counts.get::<i64, _>("total_investigations"),
+            "high_risk_findings": counts.get::<i64, _>("high_risk_count"),
+            "pending_analysis": counts.get::<i64, _>("pending_count"),
+        },
+        "recent_investigations": recent_cases.into_iter().map(|row| InvestigationSummary {
+            id: row.get("id"),
+            owner_id: row.get("owner_id"),
+            title: row.get("title"),
+            description: row.get("description"),
+            status: row.get("status"),
+            overall_risk_level: row.get("overall_risk_level"),
+            overall_risk_score: row.get("overall_risk_score"),
+            confidence_level: row.get("confidence_level"),
+            risk_summary: row.get("risk_summary"),
+            tags: row.get("tags"),
+            created_at: row.get("created_at"),
+            updated_at: row.get("updated_at"),
+        }).collect::<Vec<_>>(),
+        "recent_indicators": recent_indicators.into_iter().map(|r| json!({
+            "id": r.get::<Uuid, _>("id"),
+            "investigation_id": r.get::<Uuid, _>("investigation_id"),
+            "indicator_type": r.get::<String, _>("indicator_type"),
+            "normalized_value": r.get::<String, _>("normalized_value"),
+            "source": r.get::<String, _>("source"),
+            "confidence": r.get::<f64, _>("confidence"),
+            "severity": r.get::<String, _>("severity"),
+            "is_verified": r.get::<bool, _>("is_verified"),
+            "first_seen": r.get::<chrono::DateTime<Utc>, _>("first_seen"),
+        })).collect::<Vec<_>>(),
+        "recent_activity": recent_activity.into_iter().map(|r| json!({
+            "id": r.get::<Uuid, _>("id"),
+            "investigation_id": r.get::<Uuid, _>("investigation_id"),
+            "event_type": r.get::<String, _>("event_type"),
+            "title": r.get::<String, _>("title"),
+            "description": r.get::<String, _>("description"),
+            "provenance": r.get::<String, _>("provenance"),
+            "occurred_at": r.get::<chrono::DateTime<Utc>, _>("occurred_at"),
+        })).collect::<Vec<_>>(),
+    })))
+}
+
+pub async fn list_all_evidence(
+    State(state): State<AppState>,
+    auth: AuthContext,
+) -> AppResult<Json<serde_json::Value>> {
+    let rows = if auth.user.role.can_access_all_investigations() {
+        sqlx::query(
+            r#"
+            SELECT e.id, e.investigation_id, inv.title AS investigation_title,
+                   e.submitted_by, e.evidence_type, e.source_label, e.raw_content,
+                   e.file_name, e.verified_mime_type, e.file_size_bytes, e.file_sha256,
+                   e.provenance, e.metadata, e.created_at
+            FROM evidence e
+            INNER JOIN investigations inv ON inv.id = e.investigation_id
+            ORDER BY e.created_at DESC
+            LIMIT 100
+            "#,
+        )
+        .fetch_all(&state.db)
+        .await?
+    } else {
+        sqlx::query(
+            r#"
+            SELECT e.id, e.investigation_id, inv.title AS investigation_title,
+                   e.submitted_by, e.evidence_type, e.source_label, e.raw_content,
+                   e.file_name, e.verified_mime_type, e.file_size_bytes, e.file_sha256,
+                   e.provenance, e.metadata, e.created_at
+            FROM evidence e
+            INNER JOIN investigations inv ON inv.id = e.investigation_id
+            WHERE inv.owner_id = $1
+            ORDER BY e.created_at DESC
+            LIMIT 100
+            "#,
+        )
+        .bind(auth.user.id)
+        .fetch_all(&state.db)
+        .await?
+    };
+
+    Ok(Json(json!({
+        "items": rows.into_iter().map(|row| json!({
+            "id": row.get::<Uuid, _>("id"),
+            "investigation_id": row.get::<Uuid, _>("investigation_id"),
+            "investigation_title": row.get::<String, _>("investigation_title"),
+            "submitted_by": row.get::<Uuid, _>("submitted_by"),
+            "evidence_type": row.get::<String, _>("evidence_type"),
+            "source_label": row.get::<String, _>("source_label"),
+            "raw_content": row.get::<Option<String>, _>("raw_content"),
+            "file_name": row.get::<Option<String>, _>("file_name"),
+            "verified_mime_type": row.get::<Option<String>, _>("verified_mime_type"),
+            "file_size_bytes": row.get::<Option<i64>, _>("file_size_bytes"),
+            "file_sha256": row.get::<Option<String>, _>("file_sha256"),
+            "provenance": row.get::<String, _>("provenance"),
+            "metadata": row.get::<serde_json::Value, _>("metadata"),
+            "created_at": row.get::<chrono::DateTime<Utc>, _>("created_at"),
+        })).collect::<Vec<_>>()
+    })))
+}
+
+pub async fn list_reports(
+    State(state): State<AppState>,
+    auth: AuthContext,
+) -> AppResult<Json<serde_json::Value>> {
+    let rows = if auth.user.role.can_access_all_investigations() {
+        sqlx::query(
+            r#"
+            SELECT r.id, r.investigation_id, inv.title AS investigation_title,
+                   inv.overall_risk_level, inv.status AS investigation_status,
+                   r.format, r.created_at
+            FROM investigation_reports r
+            INNER JOIN investigations inv ON inv.id = r.investigation_id
+            ORDER BY r.created_at DESC
+            LIMIT 100
+            "#,
+        )
+        .fetch_all(&state.db)
+        .await?
+    } else {
+        sqlx::query(
+            r#"
+            SELECT r.id, r.investigation_id, inv.title AS investigation_title,
+                   inv.overall_risk_level, inv.status AS investigation_status,
+                   r.format, r.created_at
+            FROM investigation_reports r
+            INNER JOIN investigations inv ON inv.id = r.investigation_id
+            WHERE inv.owner_id = $1
+            ORDER BY r.created_at DESC
+            LIMIT 100
+            "#,
+        )
+        .bind(auth.user.id)
+        .fetch_all(&state.db)
+        .await?
+    };
+
+    Ok(Json(json!({
+        "items": rows.into_iter().map(|row| {
+            let id: Uuid = row.get("id");
+            json!({
+                "id": id,
+                "investigation_id": row.get::<Uuid, _>("investigation_id"),
+                "investigation_title": row.get::<String, _>("investigation_title"),
+                "risk_level": row.get::<String, _>("overall_risk_level"),
+                "status": row.get::<String, _>("investigation_status"),
+                "format": row.get::<String, _>("format"),
+                "download_url": format!("/api/v1/reports/{id}"),
+                "created_at": row.get::<chrono::DateTime<Utc>, _>("created_at"),
+            })
+        }).collect::<Vec<_>>()
+    })))
+}

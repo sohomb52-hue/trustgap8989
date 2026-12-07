@@ -2,31 +2,43 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg-canvas: #0B1120;
-  --bg-surface: #131C2E;
-  --bg-elevated: #182338;
-  --border-hairline: rgba(148, 163, 184, 0.14);
-  --text-primary: #F1F5F9;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
-  --accent-primary: #3B82F6;
-  --semantic-low: #16A34A;
-  --semantic-moderate: #D97706;
-  --semantic-high: #DC2626;
-  --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-body: 'DM Sans', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --bg-primary: #101110;
+  --bg-secondary: #171916;
+  --bg-elevated: #20231F;
+  --text-primary: #E8E9E4;
+  --text-secondary: #A1A59D;
+  --text-muted: #737970;
+  --border-subtle: #343832;
+  --accent-primary: #C8D76A;
+  --accent-secondary: #D4A05C;
+  --accent-critical: #D85D55;
+  --accent-info: #7896AE;
+
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --radius-control: 3px;
+  --radius-surface: 4px;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
 }
 
 body {
   font-family: var(--font-body);
-  background-color: var(--bg-canvas);
+  background-color: var(--bg-primary);
   color: var(--text-primary);
   margin: 0;
+  line-height: 1.6;
 }
 
 h1, h2, h3, h4, .font-display {
   font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
 
 .font-mono-tabular {
@@ -34,7 +46,17 @@ h1, h2, h3, h4, .font-display {
   font-variant-numeric: tabular-nums;
 }
 
+.tg-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(52, 56, 50, 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(52, 56, 50, 0.28) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;

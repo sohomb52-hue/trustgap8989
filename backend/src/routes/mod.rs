@@ -121,11 +121,14 @@ pub fn build_router(state: AppState) -> Router {
             "/investigations/:id/evidence",
             post(investigations::add_evidence).get(investigations::list_evidence),
         )
+        .route("/overview", get(investigations::get_overview))
+        .route("/evidence", get(investigations::list_all_evidence))
         .route("/evidence/:id", delete(investigations::delete_evidence))
         .route("/investigations/:id/graph", get(investigations::get_investigation_graph))
         .route("/investigations/:id/timeline", get(investigations::get_investigation_timeline))
         .route("/investigations/:id/notes", post(investigations::add_note))
         .route("/investigations/:id/report", post(investigations::generate_report))
+        .route("/reports", get(investigations::list_reports))
         .route("/reports/:id", get(investigations::get_report))
         // Analysis
         .route("/analyze/url", post(analysis::analyze_url))
