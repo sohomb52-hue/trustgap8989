@@ -74,6 +74,7 @@ function WorkspaceShell({ initialView = 'overview', onBackToLanding }) {
             <TgButton
               variant="primary"
               size="sm"
+              glyph="->"
               onClick={() => setActiveView('intake')}
             >
               New Investigation

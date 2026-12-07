@@ -11,7 +11,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useJobPolling } from '../hooks/useJobPolling';
 import { trustgapApi } from '../services/apiClient';
-import { TechnicalLabel, TgButton } from './ui';
+import { TechnicalLabel, TgButton, TgFrame } from './ui';
 
 const MODES = [
   { id: 'url', label: 'URL', Icon: Globe },
@@ -114,10 +114,10 @@ export function EvidenceIntakePanel({ investigationId, onAnalysisFinished, onOpe
   };
 
   return (
-    <div className="border border-[#343832] bg-[#171916] p-6">
+    <TgFrame className="p-6">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#343832] pb-5">
         <div>
-          <TechnicalLabel>EVIDENCE SUBMISSION</TechnicalLabel>
+          <TechnicalLabel tone="silver">EVIDENCE SUBMISSION</TechnicalLabel>
           <h3 className="mt-1 font-display text-lg font-semibold text-[#E8E9E4]">
             Start or Extend an Investigation
           </h3>
@@ -146,10 +146,10 @@ export function EvidenceIntakePanel({ investigationId, onAnalysisFinished, onOpe
                   setFile(null);
                   setError('');
                 }}
-                className={`inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                className={`tg-chamfer-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
                   active
                     ? 'bg-[#C8D76A] text-[#101110] font-semibold'
-                    : 'text-[#A1A59D] hover:text-[#E8E9E4]'
+                    : 'text-[#A1A59D] hover:text-[#CFD6D2]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -326,12 +326,12 @@ export function EvidenceIntakePanel({ investigationId, onAnalysisFinished, onOpe
         )}
 
         <div className="flex items-center justify-between gap-4 pt-1">
-          <TechnicalLabel>SERVER-SIDE DETERMINISTIC + SEMANTIC PIPELINE</TechnicalLabel>
-          <TgButton type="submit" variant="primary" disabled={disabled}>
+          <TechnicalLabel tone="silver">SERVER-SIDE DETERMINISTIC + SEMANTIC PIPELINE</TechnicalLabel>
+          <TgButton type="submit" variant="primary" glyph="->" disabled={disabled}>
             {submitting ? 'Queuing Analysis...' : 'Begin Investigation'}
           </TgButton>
         </div>
       </form>
-    </div>
+    </TgFrame>
   );
 }

@@ -29,7 +29,7 @@ export function LandingNavbar({ onLaunchApp, onOpenAuth, onNavigateDocs, activeR
             setMobileOpen(false);
             onBackHome();
           }}
-          className="font-display text-base font-bold tracking-[0.06em] text-[#E8E9E4] whitespace-nowrap shrink-0 cursor-pointer"
+          className="font-display text-base font-bold tracking-[0.06em] text-[#CFD6D2] hover:text-[#C8D76A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           TRUSTGAP
         </button>
@@ -39,21 +39,21 @@ export function LandingNavbar({ onLaunchApp, onOpenAuth, onNavigateDocs, activeR
           <button
             type="button"
             onClick={() => jumpTo('platform')}
-            className="hover:text-[#E8E9E4] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="hover:text-[#CFD6D2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Platform
           </button>
           <button
             type="button"
             onClick={() => jumpTo('investigations-narrative')}
-            className="hover:text-[#E8E9E4] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="hover:text-[#CFD6D2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Investigations
           </button>
           <button
             type="button"
             onClick={() => jumpTo('intelligence-chain')}
-            className="hover:text-[#E8E9E4] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="hover:text-[#CFD6D2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Intelligence
           </button>
@@ -64,32 +64,32 @@ export function LandingNavbar({ onLaunchApp, onOpenAuth, onNavigateDocs, activeR
               onNavigateDocs();
             }}
             className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              activeRoute === 'docs' ? 'text-[#C8D76A]' : 'hover:text-[#E8E9E4]'
+              activeRoute === 'docs' ? 'text-[#C8D76A]' : 'hover:text-[#CFD6D2]'
             }`}
           >
             Documentation
           </button>
         </nav>
 
-        {/* Zone 3: Primary action + Sign in */}
-        <div className="hidden md:flex items-center gap-4 shrink-0">
+        {/* Zone 3: Sign in + Primary Split CTA */}
+        <div className="hidden md:flex items-center gap-5 shrink-0">
           <button
             type="button"
             onClick={onOpenAuth}
-            className="text-sm text-[#A1A59D] hover:text-[#E8E9E4] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="text-sm text-[#A1A59D] hover:text-[#CFD6D2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Sign in
           </button>
-          <TgButton variant="primary" size="sm" onClick={onLaunchApp}>
+          <TgButton variant="primary" size="sm" glyph="->" onClick={onLaunchApp}>
             Launch Investigator
           </TgButton>
         </div>
 
-        {/* Mobile menu button */}
+        {/* Mobile menu toggle */}
         <button
           type="button"
           onClick={() => setMobileOpen((v) => !v)}
-          className="rounded-[3px] border border-[#343832] p-2 text-[#E8E9E4] md:hidden"
+          className="tg-chamfer-btn border border-[#343832] bg-[#171916] p-2 text-[#CFD6D2] md:hidden cursor-pointer"
           aria-label="Toggle navigation menu"
           aria-expanded={mobileOpen}
         >
@@ -104,21 +104,21 @@ export function LandingNavbar({ onLaunchApp, onOpenAuth, onNavigateDocs, activeR
             <button
               type="button"
               onClick={() => jumpTo('platform')}
-              className="py-1.5 text-left text-[#A1A59D] hover:text-[#E8E9E4]"
+              className="py-1.5 text-left text-[#A1A59D] hover:text-[#CFD6D2]"
             >
               Platform
             </button>
             <button
               type="button"
               onClick={() => jumpTo('investigations-narrative')}
-              className="py-1.5 text-left text-[#A1A59D] hover:text-[#E8E9E4]"
+              className="py-1.5 text-left text-[#A1A59D] hover:text-[#CFD6D2]"
             >
               Investigations
             </button>
             <button
               type="button"
               onClick={() => jumpTo('intelligence-chain')}
-              className="py-1.5 text-left text-[#A1A59D] hover:text-[#E8E9E4]"
+              className="py-1.5 text-left text-[#A1A59D] hover:text-[#CFD6D2]"
             >
               Intelligence
             </button>
@@ -128,7 +128,7 @@ export function LandingNavbar({ onLaunchApp, onOpenAuth, onNavigateDocs, activeR
                 setMobileOpen(false);
                 onNavigateDocs();
               }}
-              className="py-1.5 text-left text-[#A1A59D] hover:text-[#E8E9E4]"
+              className="py-1.5 text-left text-[#A1A59D] hover:text-[#CFD6D2]"
             >
               Documentation
             </button>
@@ -147,6 +147,7 @@ export function LandingNavbar({ onLaunchApp, onOpenAuth, onNavigateDocs, activeR
               <TgButton
                 variant="primary"
                 size="sm"
+                glyph="->"
                 className="flex-1"
                 onClick={() => {
                   setMobileOpen(false);

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createTrustgapWidget } from '@trustgap/embed';
 import { getApiBaseUrl } from '../services/apiClient';
-import { TechnicalLabel } from '../components/ui';
+import { TechnicalLabel, TgFrame } from '../components/ui';
 
 export function EmbedStudioPage() {
   const hostRef = useRef(null);
@@ -41,15 +41,15 @@ widget.mount();`;
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-      <div className="lg:col-span-6 space-y-4 border border-[#343832] bg-[#171916] p-5">
-        <TechnicalLabel>PORTABLE INTEGRATION</TechnicalLabel>
+      <TgFrame className="lg:col-span-6 space-y-4 p-5">
+        <TechnicalLabel tone="silver">PORTABLE INTEGRATION</TechnicalLabel>
         <h2 className="font-display text-base font-semibold text-[#E8E9E4]">
           Embeddable Widget Package (@trustgap/embed)
         </h2>
         <p className="text-xs leading-relaxed text-[#A1A59D]">
-          The standalone <code className="text-[#E8E9E4]">@trustgap/embed</code> package mounts
+          The standalone <code className="text-[#CFD6D2]">@trustgap/embed</code> package mounts
           independently inside third-party portals using scoped{' '}
-          <code className="text-[#E8E9E4]">.tgw-*</code> styles without altering host page CSS.
+          <code className="text-[#CFD6D2]">.tgw-*</code> styles without altering host page CSS.
         </p>
 
         <div className="flex flex-wrap gap-4 text-xs">
@@ -61,10 +61,10 @@ widget.mount();`;
                   key={t}
                   type="button"
                   onClick={() => setTheme(t)}
-                  className={`rounded-[2px] px-3 py-1 capitalize cursor-pointer ${
+                  className={`tg-chamfer-btn px-3 py-1 capitalize cursor-pointer ${
                     theme === t
                       ? 'bg-[#C8D76A] text-[#101110] font-semibold'
-                      : 'text-[#A1A59D] hover:text-[#E8E9E4]'
+                      : 'text-[#A1A59D] hover:text-[#CFD6D2]'
                   }`}
                 >
                   {t}
@@ -81,10 +81,10 @@ widget.mount();`;
                   key={m}
                   type="button"
                   onClick={() => setMode(m)}
-                  className={`rounded-[2px] px-3 py-1 capitalize cursor-pointer ${
+                  className={`tg-chamfer-btn px-3 py-1 capitalize cursor-pointer ${
                     mode === m
                       ? 'bg-[#C8D76A] text-[#101110] font-semibold'
-                      : 'text-[#A1A59D] hover:text-[#E8E9E4]'
+                      : 'text-[#A1A59D] hover:text-[#CFD6D2]'
                   }`}
                 >
                   {m}
@@ -94,17 +94,17 @@ widget.mount();`;
           </div>
         </div>
 
-        <pre className="overflow-x-auto border border-[#343832] bg-[#101110] p-4 font-mono-tabular text-xs text-[#A1A59D]">
+        <pre className="overflow-x-auto border border-[#343832] bg-[#101110] p-4 font-mono-tabular text-xs text-[#CFD6D2]">
           <code>{snippet}</code>
         </pre>
-      </div>
+      </TgFrame>
 
-      <div className="lg:col-span-6 border border-[#343832] bg-[#171916] p-5">
-        <div className="mb-3 font-mono-tabular text-[11px] text-[#737970]">
+      <TgFrame className="lg:col-span-6 p-5">
+        <div className="mb-3 font-mono-tabular text-[11px] text-[#CFD6D2]">
           LIVE @trustgap/embed MOUNT PREVIEW
         </div>
         <div ref={hostRef} />
-      </div>
+      </TgFrame>
     </div>
   );
 }

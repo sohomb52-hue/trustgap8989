@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { trustgapApi } from '../services/apiClient';
 import { SANDBOX_CASE, SANDBOX_GRAPH, SANDBOX_REPORTS, SANDBOX_SECONDARY_CASE } from '../services/sandboxDemoData';
 import { RiskSummaryLine } from '../components/RiskBadgeText';
-import { EmptyState, ErrorState, LoadingState, TechnicalLabel, TgButton } from '../components/ui';
+import { EmptyState, ErrorState, LoadingState, TechnicalLabel, TgButton, TgFrame } from '../components/ui';
 
 export function ReportsPage({ onOpenCase, onOpenSettings }) {
   const { user, backendStatus, sandboxMode } = useAuth();
@@ -135,50 +135,52 @@ export function ReportsPage({ onOpenCase, onOpenSettings }) {
       {error && <ErrorState message={error} onRetry={loadData} />}
 
       {/* Generate Report Strip */}
-      <form
-        onSubmit={handleGenerate}
-        className="border border-[#343832] bg-[#171916] p-5 flex flex-wrap items-end gap-4"
-      >
-        <div className="flex-1 min-w-[220px]">
-          <label className="block text-xs font-medium text-[#A1A59D]">
-            Select Investigation
-          </label>
-          <select
-            value={selectedCaseId}
-            onChange={(e) => setSelectedCaseId(e.target.value)}
-            className="mt-1.5 w-full rounded-[3px] border border-[#343832] bg-[#101110] px-3 py-2 text-xs text-[#E8E9E4] focus:border-[#C8D76A] focus:outline-none"
-          >
-            {cases.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.title}
-              </option>
-            ))}
-          </select>
-        </div>
+      <TgFrame className="p-5">
+        <form
+          onSubmit={handleGenerate}
+          className="flex flex-wrap items-end gap-4"
+        >
+          <div className="flex-1 min-w-[220px]">
+            <label className="block text-xs font-medium text-[#A1A59D]">
+              Select Investigation
+            </label>
+            <select
+              value={selectedCaseId}
+              onChange={(e) => setSelectedCaseId(e.target.value)}
+              className="mt-1.5 w-full rounded-[2px] border border-[#343832] bg-[#101110] px-3 py-2 text-xs text-[#E8E9E4] focus:border-[#CFD6D2] focus:outline-none"
+            >
+              {cases.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.title}
+                </option>
+              ))}
+            </select>
+          </div>
 
-        <div>
-          <label className="block text-xs font-medium text-[#A1A59D]">Export Format</label>
-          <select
-            value={selectedFormat}
-            onChange={(e) => setSelectedFormat(e.target.value)}
-            className="mt-1.5 rounded-[3px] border border-[#343832] bg-[#101110] px-3 py-2 text-xs text-[#E8E9E4]"
-          >
-            <option value="pdf">Binary PDF Brief</option>
-            <option value="json">Structured JSON</option>
-          </select>
-        </div>
+          <div>
+            <label className="block text-xs font-medium text-[#A1A59D]">Export Format</label>
+            <select
+              value={selectedFormat}
+              onChange={(e) => setSelectedFormat(e.target.value)}
+              className="mt-1.5 rounded-[2px] border border-[#343832] bg-[#101110] px-3 py-2 text-xs text-[#E8E9E4]"
+            >
+              <option value="pdf">Binary PDF Brief</option>
+              <option value="json">Structured JSON</option>
+            </select>
+          </div>
 
-        <TgButton type="submit" variant="primary" disabled={generating || !selectedCaseId}>
-          <FilePlus className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{generating ? 'Generating...' : 'Generate Report'}</span>
-        </TgButton>
-      </form>
+          <TgButton type="submit" variant="primary" glyph="+" disabled={generating || !selectedCaseId}>
+            <FilePlus className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{generating ? 'Generating...' : 'Generate Report'}</span>
+          </TgButton>
+        </form>
+      </TgFrame>
 
       {/* Reports Ledger */}
-      <div className="border border-[#343832] bg-[#171916] overflow-hidden">
+      <TgFrame className="overflow-hidden">
         <div className="flex items-center justify-between border-b border-[#343832] px-5 py-3.5">
           <div>
-            <TechnicalLabel>EXPORT ARCHIVE</TechnicalLabel>
+            <TechnicalLabel tone="silver">EXPORT ARCHIVE</TechnicalLabel>
             <h2 className="mt-0.5 font-display text-base font-semibold text-[#E8E9E4]">
               Generated Investigation Reports ({reports.length})
             </h2>
@@ -186,7 +188,7 @@ export function ReportsPage({ onOpenCase, onOpenSettings }) {
           <button
             type="button"
             onClick={loadData}
-            className="rounded-[3px] border border-[#343832] bg-[#101110] p-2 text-[#A1A59D] hover:text-[#E8E9E4] cursor-pointer"
+            className="tg-chamfer-btn border border-[#343832] bg-[#101110] p-2 text-[#A1A59D] hover:text-[#CFD6D2] cursor-pointer"
             aria-label="Refresh reports"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -250,7 +252,7 @@ export function ReportsPage({ onOpenCase, onOpenSettings }) {
             </table>
           </div>
         )}
-      </div>
+      </TgFrame>
     </div>
   );
 }

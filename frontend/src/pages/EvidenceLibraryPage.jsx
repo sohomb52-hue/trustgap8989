@@ -3,7 +3,7 @@ import { RefreshCw, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { trustgapApi } from '../services/apiClient';
 import { SANDBOX_EVIDENCE } from '../services/sandboxDemoData';
-import { EmptyState, ErrorState, LoadingState, TechnicalLabel } from '../components/ui';
+import { EmptyState, ErrorState, LoadingState, TechnicalLabel, TgFrame } from '../components/ui';
 
 const TYPE_FILTERS = ['all', 'url', 'message', 'email', 'qr_code', 'document', 'screenshot'];
 
@@ -82,17 +82,17 @@ export function EvidenceLibraryPage({ onOpenCase, onOpenSettings }) {
       {error && <ErrorState message={error} onRetry={loadEvidence} />}
 
       {/* Filter Header */}
-      <div className="border border-[#343832] bg-[#171916] p-4 flex flex-wrap items-center justify-between gap-3">
+      <TgFrame className="p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1 border border-[#343832] bg-[#101110] p-1">
           {TYPE_FILTERS.map((t) => (
             <button
               key={t}
               type="button"
               onClick={() => setTypeFilter(t)}
-              className={`rounded-[2px] px-2.5 py-1 text-[11px] font-medium uppercase whitespace-nowrap cursor-pointer ${
+              className={`tg-chamfer-btn px-2.5 py-1 text-[11px] font-medium uppercase whitespace-nowrap cursor-pointer ${
                 typeFilter === t
                   ? 'bg-[#C8D76A] text-[#101110] font-semibold'
-                  : 'text-[#A1A59D] hover:text-[#E8E9E4]'
+                  : 'text-[#A1A59D] hover:text-[#CFD6D2]'
               }`}
             >
               {t.replace('_', ' ')}
@@ -108,25 +108,25 @@ export function EvidenceLibraryPage({ onOpenCase, onOpenSettings }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter evidence by source, text, or case..."
-              className="w-full rounded-[3px] border border-[#343832] bg-[#101110] pl-8 pr-3 py-1.5 text-xs text-[#E8E9E4] focus:border-[#C8D76A] focus:outline-none"
+              className="w-full rounded-[2px] border border-[#343832] bg-[#101110] pl-8 pr-3 py-1.5 text-xs text-[#E8E9E4] focus:border-[#CFD6D2] focus:outline-none"
             />
           </div>
           <button
             type="button"
             onClick={loadEvidence}
-            className="rounded-[3px] border border-[#343832] bg-[#101110] p-2 text-[#A1A59D] hover:text-[#E8E9E4] cursor-pointer"
+            className="tg-chamfer-btn border border-[#343832] bg-[#101110] p-2 text-[#A1A59D] hover:text-[#CFD6D2] cursor-pointer"
             aria-label="Refresh evidence library"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
-      </div>
+      </TgFrame>
 
       {/* Split Evidence Viewer */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="lg:col-span-4 border border-[#343832] bg-[#171916] divide-y divide-[#343832]">
+        <TgFrame className="lg:col-span-4 divide-y divide-[#343832]">
           <div className="bg-[#101110] px-4 py-2.5">
-            <TechnicalLabel>SUBMITTED ARTIFACTS ({filtered.length})</TechnicalLabel>
+            <TechnicalLabel tone="silver">SUBMITTED ARTIFACTS ({filtered.length})</TechnicalLabel>
           </div>
           {filtered.length === 0 ? (
             <div className="p-6 text-center text-xs text-[#737970]">
@@ -165,9 +165,9 @@ export function EvidenceLibraryPage({ onOpenCase, onOpenSettings }) {
               );
             })
           )}
-        </div>
+        </TgFrame>
 
-        <div className="lg:col-span-8 border border-[#343832] bg-[#171916]">
+        <TgFrame className="lg:col-span-8">
           {!active ? (
             <div className="p-12 text-center text-xs text-[#737970]">
               Select an evidence item on the left to inspect its original content and extracted
@@ -271,7 +271,7 @@ export function EvidenceLibraryPage({ onOpenCase, onOpenSettings }) {
               </div>
             </div>
           )}
-        </div>
+        </TgFrame>
       </div>
     </div>
   );

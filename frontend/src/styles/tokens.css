@@ -9,17 +9,15 @@
   --text-secondary: #A1A59D;
   --text-muted: #737970;
   --border-subtle: #343832;
+  --accent-silver: #CFD6D2;
   --accent-primary: #C8D76A;
   --accent-secondary: #D4A05C;
   --accent-critical: #D85D55;
   --accent-info: #7896AE;
 
-  --font-display: 'Space Grotesk', system-ui, sans-serif;
-  --font-body: 'Inter', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-
-  --radius-control: 3px;
-  --radius-surface: 4px;
 }
 
 html {
@@ -38,7 +36,7 @@ body {
 
 h1, h2, h3, h4, .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 .font-mono-tabular {
@@ -46,11 +44,41 @@ h1, h2, h3, h4, .font-display {
   font-variant-numeric: tabular-nums;
 }
 
+.tg-ascii-surface {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  line-height: 1.38;
+}
+
 .tg-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(52, 56, 50, 0.28) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(52, 56, 50, 0.28) 1px, transparent 1px);
+    linear-gradient(to right, rgba(52, 56, 50, 0.24) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(52, 56, 50, 0.24) 1px, transparent 1px);
   background-size: 48px 48px;
+}
+
+/* Chamfered tactical corner silhouette */
+.tg-chamfer-panel {
+  clip-path: polygon(
+    0 9px,
+    9px 0,
+    100% 0,
+    100% calc(100% - 9px),
+    calc(100% - 9px) 100%,
+    0 100%
+  );
+}
+
+.tg-chamfer-btn {
+  clip-path: polygon(
+    0 6px,
+    6px 0,
+    100% 0,
+    100% calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    0 100%
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { getApiBaseUrl, setApiBaseUrl } from '../services/apiClient';
-import { TechnicalLabel, TgButton } from './ui';
+import { TechnicalLabel, TgButton, TgFrame } from './ui';
 
 export function AuthPanel() {
   const {
@@ -47,8 +47,8 @@ export function AuthPanel() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div className="border border-[#343832] bg-[#171916] p-6">
-        <TechnicalLabel>BACKEND CONNECTION &amp; POLICY</TechnicalLabel>
+      <TgFrame className="p-6">
+        <TechnicalLabel tone="silver">BACKEND CONNECTION &amp; POLICY</TechnicalLabel>
         <h2 className="mt-1.5 font-display text-lg font-semibold text-[#E8E9E4]">
           Rust Investigation Engine Endpoint
         </h2>
@@ -62,11 +62,11 @@ export function AuthPanel() {
             type="url"
             value={apiUrlInput}
             onChange={(e) => setApiUrlInput(e.target.value)}
-            className="flex-1 rounded-[3px] border border-[#343832] bg-[#101110] px-3 py-2 font-mono-tabular text-sm text-[#E8E9E4] focus:border-[#C8D76A] focus:outline-none"
+            className="flex-1 rounded-[2px] border border-[#343832] bg-[#101110] px-3 py-2 font-mono-tabular text-sm text-[#E8E9E4] focus:border-[#CFD6D2] focus:outline-none"
             placeholder="http://localhost:8080"
             aria-label="Rust API Base URL"
           />
-          <TgButton type="submit" variant="secondary">
+          <TgButton type="submit" variant="silver" glyph="::">
             Test Connection
           </TgButton>
         </form>
@@ -93,12 +93,12 @@ export function AuthPanel() {
             </button>
           )}
         </div>
-      </div>
+      </TgFrame>
 
       {user ? (
-        <div className="border border-[#343832] bg-[#171916] p-6 flex flex-wrap items-center justify-between gap-4">
+        <TgFrame className="p-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <TechnicalLabel>ACTIVE SESSION</TechnicalLabel>
+            <TechnicalLabel tone="silver">ACTIVE SESSION</TechnicalLabel>
             <div className="mt-1 font-display text-base font-semibold text-[#E8E9E4]">
               {user.display_name}
             </div>
@@ -109,18 +109,18 @@ export function AuthPanel() {
           <TgButton variant="secondary" size="sm" onClick={logout}>
             Sign Out
           </TgButton>
-        </div>
+        </TgFrame>
       ) : (
-        <div className="border border-[#343832] bg-[#171916] p-6">
+        <TgFrame className="p-6">
           <div className="flex items-center justify-between gap-4 border-b border-[#343832] pb-4">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setMode('login')}
-                className={`rounded-[3px] px-3 py-1.5 text-xs font-medium cursor-pointer ${
+                className={`tg-chamfer-btn px-3 py-1.5 text-xs font-medium cursor-pointer ${
                   mode === 'login'
                     ? 'bg-[#C8D76A] text-[#101110] font-semibold'
-                    : 'text-[#A1A59D] hover:text-[#E8E9E4]'
+                    : 'text-[#A1A59D] hover:text-[#CFD6D2]'
                 }`}
               >
                 Sign In
@@ -128,16 +128,16 @@ export function AuthPanel() {
               <button
                 type="button"
                 onClick={() => setMode('register')}
-                className={`rounded-[3px] px-3 py-1.5 text-xs font-medium cursor-pointer ${
+                className={`tg-chamfer-btn px-3 py-1.5 text-xs font-medium cursor-pointer ${
                   mode === 'register'
                     ? 'bg-[#C8D76A] text-[#101110] font-semibold'
-                    : 'text-[#A1A59D] hover:text-[#E8E9E4]'
+                    : 'text-[#A1A59D] hover:text-[#CFD6D2]'
                 }`}
               >
                 Create Account
               </button>
             </div>
-            <TechnicalLabel>ARGON2ID + CSRF SESSION</TechnicalLabel>
+            <TechnicalLabel tone="silver">ARGON2ID + CSRF SESSION</TechnicalLabel>
           </div>
 
           {backendStatus !== 'connected' && (
@@ -195,6 +195,7 @@ export function AuthPanel() {
             <TgButton
               type="submit"
               variant="primary"
+              glyph="->"
               disabled={submitting || backendStatus !== 'connected'}
             >
               {submitting
@@ -204,7 +205,7 @@ export function AuthPanel() {
                   : 'Register Account'}
             </TgButton>
           </form>
-        </div>
+        </TgFrame>
       )}
     </div>
   );

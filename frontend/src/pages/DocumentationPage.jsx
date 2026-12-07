@@ -1,10 +1,10 @@
-import { TechnicalLabel, TgButton } from '../components/ui';
+import { AsciiSchematic, TechnicalLabel, TgButton, TgFrame } from '../components/ui';
 
 export function DocumentationPage({ onLaunchApp }) {
   return (
     <main className="mx-auto max-w-[1100px] px-5 py-12 lg:px-8 space-y-10">
       <div className="border-b border-[#343832] pb-8">
-        <TechnicalLabel>TECHNICAL DOCUMENTATION</TechnicalLabel>
+        <TechnicalLabel tone="silver">TECHNICAL DOCUMENTATION</TechnicalLabel>
         <h1 className="mt-2 font-display text-3xl font-semibold text-[#E8E9E4]">
           TRUSTGAP Architecture, API &amp; Security Policy
         </h1>
@@ -14,9 +14,18 @@ export function DocumentationPage({ onLaunchApp }) {
         </p>
       </div>
 
+      <AsciiSchematic
+        caption="END-TO-END RUST PROCESSING PIPELINE"
+        lines={[
+          { text: '┌─ REACT JS CLIENT ─▶ AXUM CSRF + ARGON2ID ─▶ SSRF / MAGIC-BYTE GUARD ─┐', toneClass: 'text-[#CFD6D2]' },
+          { text: '│                                                                        │', toneClass: 'text-[#343832]' },
+          { text: '└─▶ TOKIO QUEUE ─▶ DNS/RDAP/TLS + RULES + GEMINI ─▶ POSTGRES GRAPH + PDF ┘', toneClass: 'text-[#C8D76A]' },
+        ]}
+      />
+
       <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div className="border border-[#343832] bg-[#171916] p-6">
-          <h2 className="font-display text-base font-semibold text-[#E8E9E4]">
+        <TgFrame className="p-6">
+          <h2 className="font-display text-base font-semibold text-[#CFD6D2]">
             REST API v1 Surface
           </h2>
           <ul className="mt-3 space-y-2 font-mono-tabular text-xs text-[#A1A59D]">
@@ -29,34 +38,35 @@ export function DocumentationPage({ onLaunchApp }) {
             <li>GET  /api/v1/evidence · GET /api/v1/reports</li>
             <li>POST /api/v1/investigations/:id/report (JSON / PDF)</li>
           </ul>
-        </div>
+        </TgFrame>
 
-        <div className="border border-[#343832] bg-[#171916] p-6">
-          <h2 className="font-display text-base font-semibold text-[#E8E9E4]">
+        <TgFrame className="p-6">
+          <h2 className="font-display text-base font-semibold text-[#CFD6D2]">
             SSRF &amp; Evidence Isolation
           </h2>
           <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[#A1A59D]">
             <li>• Allows strictly HTTP/HTTPS without embedded credentials.</li>
             <li>• Resolves DNS upfront and blocks loopback, RFC1918, CGNAT, and metadata IPs.</li>
-            <li>• Pins resolved socket addresses across up to 5 redirect hops.</li>
-            <li>• Verifies uploads via magic-byte signatures, never file extensions alone.</li>
+            <li>• Pins resolved socket addresses on Reqwest to mitigate DNS rebinding.</li>
+            <li>• Enforces magic-byte MIME validation and SHA-256 hashing on uploaded files.</li>
+            <li>• Scopes every investigation, evidence item, and report by owner_id.</li>
           </ul>
-        </div>
+        </TgFrame>
       </section>
 
-      <div className="border border-[#343832] bg-[#171916] p-6 flex flex-wrap items-center justify-between gap-4">
+      <TgFrame className="p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h3 className="font-display text-base font-semibold text-[#E8E9E4]">
-            Ready to inspect an artifact?
+            Ready to inspect an investigation?
           </h3>
           <p className="mt-1 text-xs text-[#A1A59D]">
-            Launch the Investigation Workspace or inspect the Embed Widget Studio.
+            Open the live workspace to submit artifacts or examine the Sandbox Inspection Dataset.
           </p>
         </div>
-        <TgButton variant="primary" onClick={onLaunchApp}>
-          Launch Investigator
+        <TgButton variant="primary" glyph="->" onClick={onLaunchApp}>
+          Open Workspace
         </TgButton>
-      </div>
+      </TgFrame>
     </main>
   );
 }

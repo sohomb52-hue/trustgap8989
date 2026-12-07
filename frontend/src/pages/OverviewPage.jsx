@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { trustgapApi } from '../services/apiClient';
 import { SANDBOX_OVERVIEW } from '../services/sandboxDemoData';
 import { RiskSummaryLine } from '../components/RiskBadgeText';
-import { EmptyState, ErrorState, LoadingState, TechnicalLabel, TgButton } from '../components/ui';
+import { EmptyState, ErrorState, LoadingState, TechnicalLabel, TgButton, TgFrame } from '../components/ui';
 
 export function OverviewPage({ onOpenCase, onNewInvestigation, onOpenSettings }) {
   const { user, backendStatus, sandboxMode, setSandboxMode } = useAuth();
@@ -40,8 +40,8 @@ export function OverviewPage({ onOpenCase, onNewInvestigation, onOpenSettings })
 
   if (backendStatus !== 'connected' && !sandboxMode) {
     return (
-      <div className="mx-auto max-w-3xl border border-[#343832] bg-[#171916] p-8">
-        <TechnicalLabel>BACKEND CONNECTION REQUIRED</TechnicalLabel>
+      <TgFrame className="mx-auto max-w-3xl p-8">
+        <TechnicalLabel tone="silver">BACKEND CONNECTION REQUIRED</TechnicalLabel>
         <h2 className="mt-2 font-display text-xl font-semibold text-[#E8E9E4]">
           Rust Investigation Server Offline
         </h2>
@@ -51,14 +51,14 @@ export function OverviewPage({ onOpenCase, onNewInvestigation, onOpenSettings })
           labeled Sandbox Dataset.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <TgButton variant="primary" onClick={() => setSandboxMode(true)}>
+          <TgButton variant="primary" glyph="->" onClick={() => setSandboxMode(true)}>
             Inspect Labeled Sandbox Dataset
           </TgButton>
-          <TgButton variant="secondary" onClick={onOpenSettings}>
+          <TgButton variant="silver" glyph="::" onClick={onOpenSettings}>
             Configure Connection
           </TgButton>
         </div>
-      </div>
+      </TgFrame>
     );
   }
 
@@ -107,16 +107,16 @@ export function OverviewPage({ onOpenCase, onNewInvestigation, onOpenSettings })
       {error && <ErrorState message={error} onRetry={loadOverview} />}
 
       {/* Factual Summary Strip */}
-      <section className="grid grid-cols-1 border border-[#343832] bg-[#171916] sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#343832]">
+      <TgFrame className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#343832]">
         <div className="p-5">
-          <TechnicalLabel>TOTAL INVESTIGATIONS</TechnicalLabel>
-          <div className="mt-2 font-mono-tabular text-3xl font-semibold text-[#E8E9E4]">
+          <TechnicalLabel tone="silver">TOTAL INVESTIGATIONS</TechnicalLabel>
+          <div className="mt-2 font-mono-tabular text-3xl font-semibold text-[#CFD6D2]">
             {metrics.total_investigations}
           </div>
           <div className="mt-1 text-xs text-[#737970]">Permitted cases in workspace</div>
         </div>
         <div className="p-5">
-          <TechnicalLabel>HIGH-RISK FINDINGS</TechnicalLabel>
+          <TechnicalLabel tone="silver">HIGH-RISK FINDINGS</TechnicalLabel>
           <div className="mt-2 font-mono-tabular text-3xl font-semibold text-[#D85D55]">
             {metrics.high_risk_findings}
           </div>
@@ -124,7 +124,7 @@ export function OverviewPage({ onOpenCase, onNewInvestigation, onOpenSettings })
         </div>
         <div className="p-5 flex items-start justify-between gap-3">
           <div>
-            <TechnicalLabel>PENDING ANALYSIS</TechnicalLabel>
+            <TechnicalLabel tone="silver">PENDING ANALYSIS</TechnicalLabel>
             <div className="mt-2 font-mono-tabular text-3xl font-semibold text-[#D4A05C]">
               {metrics.pending_analysis}
             </div>
@@ -134,25 +134,25 @@ export function OverviewPage({ onOpenCase, onNewInvestigation, onOpenSettings })
             <button
               type="button"
               onClick={loadOverview}
-              className="rounded-[3px] border border-[#343832] bg-[#101110] p-2 text-[#A1A59D] hover:text-[#E8E9E4] cursor-pointer"
+              className="tg-chamfer-btn border border-[#343832] bg-[#101110] p-2 text-[#A1A59D] hover:text-[#CFD6D2] hover:border-[#CFD6D2]/60 cursor-pointer"
               aria-label="Refresh overview"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             </button>
           </div>
         </div>
-      </section>
+      </TgFrame>
 
       {/* Primary Recent Investigations Table */}
-      <section className="border border-[#343832] bg-[#171916]">
+      <TgFrame>
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#343832] px-5 py-3.5">
           <div>
-            <TechnicalLabel>ACTIVE CASE LEDGER</TechnicalLabel>
+            <TechnicalLabel tone="silver">ACTIVE CASE LEDGER</TechnicalLabel>
             <h2 className="mt-0.5 font-display text-base font-semibold text-[#E8E9E4]">
               Recent Investigations
             </h2>
           </div>
-          <TgButton variant="primary" size="sm" onClick={onNewInvestigation}>
+          <TgButton variant="primary" size="sm" glyph="+" onClick={onNewInvestigation}>
             New Investigation
           </TgButton>
         </div>
@@ -192,11 +192,11 @@ export function OverviewPage({ onOpenCase, onNewInvestigation, onOpenSettings })
             ))}
           </div>
         )}
-      </section>
+      </TgFrame>
 
       {/* Secondary Ledger: Recent Indicators + Activity */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="lg:col-span-7 border border-[#343832] bg-[#171916]">
+        <TgFrame className="lg:col-span-7">
           <div className="border-b border-[#343832] px-5 py-3.5">
             <TechnicalLabel>EXTRACTED ARTIFACTS</TechnicalLabel>
             <h3 className="mt-0.5 font-display text-sm font-semibold text-[#E8E9E4]">
@@ -237,11 +237,11 @@ export function OverviewPage({ onOpenCase, onNewInvestigation, onOpenSettings })
               </table>
             </div>
           )}
-        </section>
+        </TgFrame>
 
-        <section className="lg:col-span-5 border border-[#343832] bg-[#171916]">
+        <TgFrame className="lg:col-span-5">
           <div className="border-b border-[#343832] px-5 py-3.5">
-            <TechnicalLabel>AUDIT &amp; TIMELINE</TechnicalLabel>
+            <TechnicalLabel tone="silver">AUDIT &amp; TIMELINE</TechnicalLabel>
             <h3 className="mt-0.5 font-display text-sm font-semibold text-[#E8E9E4]">
               Investigation Activity
             </h3>
@@ -265,7 +265,7 @@ export function OverviewPage({ onOpenCase, onNewInvestigation, onOpenSettings })
               ))}
             </ul>
           )}
-        </section>
+        </TgFrame>
       </div>
     </div>
   );

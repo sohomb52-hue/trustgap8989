@@ -3,7 +3,7 @@ import { Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { trustgapApi } from '../services/apiClient';
 import { SANDBOX_OVERVIEW } from '../services/sandboxDemoData';
-import { TechnicalLabel, TgButton } from '../components/ui';
+import { TechnicalLabel, TgButton, TgFrame } from '../components/ui';
 
 export function ThreatIntelPage() {
   const { backendStatus, user, sandboxMode } = useAuth();
@@ -42,8 +42,8 @@ export function ThreatIntelPage() {
 
   return (
     <div className="space-y-5">
-      <div className="border border-[#343832] bg-[#171916] p-5">
-        <TechnicalLabel>INDICATOR INTELLIGENCE</TechnicalLabel>
+      <TgFrame className="p-5">
+        <TechnicalLabel tone="silver">INDICATOR INTELLIGENCE</TechnicalLabel>
         <h2 className="mt-1 font-display text-base font-semibold text-[#E8E9E4]">
           Threat Intelligence Indicator Lookup
         </h2>
@@ -58,12 +58,12 @@ export function ThreatIntelPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search domain, URL, IP, email, phone, or payment URI..."
-            className="flex-1 rounded-[3px] border border-[#343832] bg-[#101110] px-3 py-2 font-mono-tabular text-sm text-[#E8E9E4] focus:border-[#C8D76A] focus:outline-none"
+            className="flex-1 rounded-[2px] border border-[#343832] bg-[#101110] px-3 py-2 font-mono-tabular text-sm text-[#E8E9E4] focus:border-[#CFD6D2] focus:outline-none"
           />
           <select
             value={indicatorType}
             onChange={(e) => setIndicatorType(e.target.value)}
-            className="rounded-[3px] border border-[#343832] bg-[#101110] px-3 py-2 text-xs text-[#E8E9E4]"
+            className="rounded-[2px] border border-[#343832] bg-[#101110] px-3 py-2 text-xs text-[#E8E9E4]"
           >
             <option value="">All Types</option>
             <option value="domain">Domain</option>
@@ -77,6 +77,7 @@ export function ThreatIntelPage() {
           <TgButton
             type="submit"
             variant="primary"
+            glyph="->"
             disabled={(!sandboxMode && (backendStatus !== 'connected' || !user)) || loading}
           >
             <Search className="h-3.5 w-3.5" aria-hidden="true" />
@@ -85,9 +86,9 @@ export function ThreatIntelPage() {
         </form>
 
         {error && <div className="mt-3 text-xs text-[#D85D55]">{error}</div>}
-      </div>
+      </TgFrame>
 
-      <div className="border border-[#343832] bg-[#171916] overflow-hidden">
+      <TgFrame className="overflow-hidden">
         {results.length === 0 ? (
           <div className="p-8 text-center text-xs text-[#737970]">
             No matching indicators loaded. Run an investigation or search above.
@@ -120,7 +121,7 @@ export function ThreatIntelPage() {
             </tbody>
           </table>
         )}
-      </div>
+      </TgFrame>
     </div>
   );
 }

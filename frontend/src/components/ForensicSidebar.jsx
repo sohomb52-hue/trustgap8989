@@ -47,7 +47,7 @@ export function ForensicSidebar({
         <button
           type="button"
           onClick={onBackToLanding}
-          className="font-display text-base font-bold tracking-[0.06em] text-[#E8E9E4] hover:text-[#C8D76A] transition-colors cursor-pointer whitespace-nowrap"
+          className="font-display text-base font-bold tracking-[0.06em] text-[#CFD6D2] hover:text-[#C8D76A] transition-colors cursor-pointer whitespace-nowrap"
         >
           TRUSTGAP
         </button>
@@ -55,7 +55,7 @@ export function ForensicSidebar({
           <button
             type="button"
             onClick={onCloseMobile}
-            className="rounded-[3px] p-1 text-[#A1A59D] hover:text-[#E8E9E4] lg:hidden"
+            className="tg-chamfer-btn p-1 text-[#A1A59D] hover:text-[#CFD6D2] lg:hidden"
             aria-label="Close navigation"
           >
             <X className="h-4 w-4" />
@@ -77,10 +77,10 @@ export function ForensicSidebar({
                 onNavigate(id);
                 if (onCloseMobile) onCloseMobile();
               }}
-              className={`flex w-full items-center gap-2.5 rounded-[3px] px-2.5 py-2 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+              className={`flex w-full items-center gap-2.5 px-2.5 py-2 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                 active
-                  ? 'bg-[#20231F] text-[#C8D76A] border border-[#343832]'
-                  : 'text-[#A1A59D] border border-transparent hover:bg-[#20231F]/60 hover:text-[#E8E9E4]'
+                  ? 'tg-chamfer-btn bg-[#20231F] text-[#C8D76A] border border-[#CFD6D2]/40'
+                  : 'text-[#A1A59D] border border-transparent hover:bg-[#20231F]/60 hover:text-[#CFD6D2]'
               }`}
             >
               <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -98,10 +98,10 @@ export function ForensicSidebar({
             onNavigate('embed');
             if (onCloseMobile) onCloseMobile();
           }}
-          className={`flex w-full items-center gap-2.5 rounded-[3px] px-2.5 py-2 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+          className={`flex w-full items-center gap-2.5 px-2.5 py-2 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
             activeView === 'embed'
-              ? 'bg-[#20231F] text-[#C8D76A] border border-[#343832]'
-              : 'text-[#A1A59D] border border-transparent hover:bg-[#20231F]/60 hover:text-[#E8E9E4]'
+              ? 'tg-chamfer-btn bg-[#20231F] text-[#C8D76A] border border-[#CFD6D2]/40'
+              : 'text-[#A1A59D] border border-transparent hover:bg-[#20231F]/60 hover:text-[#CFD6D2]'
           }`}
         >
           <Code2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

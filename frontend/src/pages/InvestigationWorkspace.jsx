@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { Download, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { trustgapApi } from '../services/apiClient';
 import {
@@ -19,6 +19,7 @@ import {
   RiskIndicatorBar,
   TechnicalLabel,
   TgButton,
+  TgFrame,
 } from '../components/ui';
 
 const AttackChainCanvas = lazy(() => import('../components/AttackChainCanvas'));
@@ -194,8 +195,8 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
 
   if (backendStatus !== 'connected' && !sandboxMode) {
     return (
-      <div className="mx-auto max-w-3xl border border-[#343832] bg-[#171916] p-8">
-        <TechnicalLabel>RUST BACKEND REQUIRED</TechnicalLabel>
+      <TgFrame className="mx-auto max-w-3xl p-8">
+        <TechnicalLabel tone="silver">RUST BACKEND REQUIRED</TechnicalLabel>
         <h2 className="mt-2 font-display text-xl font-semibold text-[#E8E9E4]">
           Rust Backend Not Connected
         </h2>
@@ -205,16 +206,16 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
           when the backend is unavailable.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <TgButton variant="primary" onClick={() => setSandboxMode(true)}>
+          <TgButton variant="primary" glyph="->" onClick={() => setSandboxMode(true)}>
             Inspect Labeled Sandbox Dataset
           </TgButton>
           {onOpenSettings && (
-            <TgButton variant="secondary" onClick={onOpenSettings}>
+            <TgButton variant="silver" glyph="::" onClick={onOpenSettings}>
               Configure Connection
             </TgButton>
           )}
         </div>
-      </div>
+      </TgFrame>
     );
   }
 
@@ -291,7 +292,7 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
 
           <div className="divide-y divide-[#343832] border border-[#343832] bg-[#171916]">
             <div className="px-3.5 py-2 bg-[#101110]">
-              <TechnicalLabel>CASE QUEUE ({cases.length})</TechnicalLabel>
+              <TechnicalLabel tone="silver">CASE QUEUE ({cases.length})</TechnicalLabel>
             </div>
             {cases.length === 0 ? (
               <div className="px-4 py-8 text-center text-xs text-[#737970]">
@@ -367,10 +368,12 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
         <section className="xl:col-span-6 space-y-4 min-w-0">
           {selectedCase ? (
             <>
-              <div className="border border-[#343832] bg-[#171916] p-5">
+              <TgFrame className="p-5">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0 flex-1">
-                    <TechnicalLabel>CASE ID {selectedCase.id.slice(0, 8).toUpperCase()}</TechnicalLabel>
+                    <TechnicalLabel tone="silver">
+                      CASE ID {selectedCase.id.slice(0, 8).toUpperCase()}
+                    </TechnicalLabel>
                     <h2 className="mt-1 font-display text-lg font-semibold text-[#E8E9E4]">
                       {selectedCase.title}
                     </h2>
@@ -392,19 +395,19 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
                     <TgButton
                       variant="secondary"
                       size="sm"
+                      glyph="↓"
                       onClick={() => handleExportReport('json')}
                     >
-                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>JSON</span>
+                      JSON
                     </TgButton>
                     {!sandboxMode && (
                       <TgButton
                         variant="primary"
                         size="sm"
+                        glyph="↓"
                         onClick={() => handleExportReport('pdf')}
                       >
-                        <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>PDF Report</span>
+                        PDF Report
                       </TgButton>
                     )}
                   </div>
@@ -416,17 +419,17 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
                       key={t.id}
                       type="button"
                       onClick={() => setActiveTab(t.id)}
-                      className={`rounded-[2px] px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer ${
+                      className={`tg-chamfer-btn px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer ${
                         activeTab === t.id
                           ? 'bg-[#C8D76A] text-[#101110] font-semibold'
-                          : 'text-[#A1A59D] hover:bg-[#20231F] hover:text-[#E8E9E4]'
+                          : 'text-[#A1A59D] hover:bg-[#20231F] hover:text-[#CFD6D2]'
                       }`}
                     >
                       {t.label}
                     </button>
                   ))}
                 </div>
-              </div>
+              </TgFrame>
 
               {activeTab === 'graph' && (
                 <Suspense fallback={<LoadingState label="Loading attack chain canvas..." />}>
@@ -605,8 +608,8 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
 
         {/* RIGHT REGION: Selected Node/Indicator Inspector & Findings Context */}
         <aside className="xl:col-span-3 space-y-4">
-          <div className="border border-[#343832] bg-[#171916] p-4 space-y-3">
-            <TechnicalLabel>CONTEXT INSPECTOR</TechnicalLabel>
+          <TgFrame className="p-4 space-y-3">
+            <TechnicalLabel tone="silver">CONTEXT INSPECTOR</TechnicalLabel>
 
             {selectedGraphItem?.kind === 'edge' ? (
               <div className="space-y-2.5 border-t border-[#343832] pt-3 text-xs">
@@ -640,7 +643,7 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
               </div>
             ) : (
               <div className="space-y-2.5 border-t border-[#343832] pt-3 text-xs">
-                <div className="font-medium text-[#E8E9E4]">Reconstructed Sequences</div>
+                <div className="font-medium text-[#CFD6D2]">Reconstructed Sequences</div>
                 {(graph?.reconstructed_sequences || []).length === 0 ? (
                   <p className="text-[#737970]">
                     Select a node or edge in the Attack Chain graph to inspect provenance.
@@ -659,11 +662,11 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
                 )}
               </div>
             )}
-          </div>
+          </TgFrame>
 
           {selectedCase?.risk_summary && (
-            <div className="border border-[#343832] bg-[#171916] p-4 space-y-3 text-xs">
-              <TechnicalLabel>SIGNALS &amp; ACTIONS</TechnicalLabel>
+            <TgFrame className="p-4 space-y-3 text-xs">
+              <TechnicalLabel tone="silver">SIGNALS &amp; ACTIONS</TechnicalLabel>
 
               {(selectedCase.risk_summary.negative_indicators || []).length > 0 && (
                 <div className="space-y-1 border-t border-[#343832] pt-3">
@@ -703,7 +706,7 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
                   </ul>
                 </div>
               )}
-            </div>
+            </TgFrame>
           )}
         </aside>
       </div>

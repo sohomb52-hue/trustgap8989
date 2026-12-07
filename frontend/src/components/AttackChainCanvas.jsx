@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { GitBranch, Info, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
-import { TechnicalLabel } from './ui';
+import { TechnicalLabel, TgFrame } from './ui';
 
 const CATEGORY_OF = (nodeType) => {
   if (['message', 'email', 'screenshot', 'document', 'qr_code'].includes(nodeType)) return 'artifact';
@@ -144,8 +144,8 @@ export default function AttackChainCanvas({ graph, onSelectItem, hideInternalIns
 
   if (!graph || (graph.nodes || []).length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center border border-[#343832] bg-[#171916] px-6 py-16 text-center">
-        <GitBranch className="mb-3 h-7 w-7 text-[#737970]" aria-hidden="true" />
+      <TgFrame className="flex flex-col items-center justify-center px-6 py-16 text-center">
+        <GitBranch className="mb-3 h-7 w-7 text-[#CFD6D2]" aria-hidden="true" />
         <h3 className="font-display text-base font-semibold text-[#E8E9E4]">
           No Attack Chain Nodes Yet
         </h3>
@@ -153,16 +153,16 @@ export default function AttackChainCanvas({ graph, onSelectItem, hideInternalIns
           Submit a URL, message, document, or QR artifact to extract indicators and reconstruct
           relationships.
         </p>
-      </div>
+      </TgFrame>
     );
   }
 
   return (
     <div className={hideInternalInspector ? '' : 'grid grid-cols-1 gap-4 xl:grid-cols-12'}>
-      <div
+      <TgFrame
         className={`${
           hideInternalInspector ? '' : 'xl:col-span-8'
-        } border border-[#343832] bg-[#171916] overflow-hidden`}
+        } overflow-hidden`}
       >
         {/* Canvas Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#343832] px-4 py-2.5">
@@ -172,10 +172,10 @@ export default function AttackChainCanvas({ graph, onSelectItem, hideInternalIns
                 key={f.id}
                 type="button"
                 onClick={() => setCategoryFilter(f.id)}
-                className={`rounded-[2px] px-2.5 py-1 text-[11px] font-medium whitespace-nowrap cursor-pointer ${
+                className={`tg-chamfer-btn px-2.5 py-1 text-[11px] font-medium whitespace-nowrap cursor-pointer ${
                   categoryFilter === f.id
                     ? 'bg-[#C8D76A] text-[#101110] font-semibold'
-                    : 'bg-[#101110] text-[#A1A59D] border border-[#343832] hover:text-[#E8E9E4]'
+                    : 'bg-[#101110] text-[#A1A59D] border border-[#343832] hover:text-[#CFD6D2]'
                 }`}
               >
                 {f.label}
@@ -187,18 +187,18 @@ export default function AttackChainCanvas({ graph, onSelectItem, hideInternalIns
             <button
               type="button"
               onClick={() => setZoom((z) => Math.max(0.7, Number((z - 0.15).toFixed(2))))}
-              className="rounded-[2px] border border-[#343832] bg-[#101110] p-1.5 text-[#A1A59D] hover:text-[#E8E9E4] cursor-pointer"
+              className="tg-chamfer-btn border border-[#343832] bg-[#101110] p-1.5 text-[#A1A59D] hover:text-[#CFD6D2] cursor-pointer"
               aria-label="Zoom out graph"
             >
               <ZoomOut className="h-3.5 w-3.5" />
             </button>
-            <span className="font-mono-tabular w-11 text-center text-[11px] text-[#A1A59D]">
+            <span className="font-mono-tabular w-11 text-center text-[11px] text-[#CFD6D2]">
               {Math.round(zoom * 100)}%
             </span>
             <button
               type="button"
               onClick={() => setZoom((z) => Math.min(1.5, Number((z + 0.15).toFixed(2))))}
-              className="rounded-[2px] border border-[#343832] bg-[#101110] p-1.5 text-[#A1A59D] hover:text-[#E8E9E4] cursor-pointer"
+              className="tg-chamfer-btn border border-[#343832] bg-[#101110] p-1.5 text-[#A1A59D] hover:text-[#CFD6D2] cursor-pointer"
               aria-label="Zoom in graph"
             >
               <ZoomIn className="h-3.5 w-3.5" />
@@ -206,7 +206,7 @@ export default function AttackChainCanvas({ graph, onSelectItem, hideInternalIns
             <button
               type="button"
               onClick={resetView}
-              className="inline-flex items-center gap-1 rounded-[2px] border border-[#343832] bg-[#101110] px-2 py-1 text-[11px] text-[#A1A59D] hover:text-[#E8E9E4] cursor-pointer"
+              className="tg-chamfer-btn inline-flex items-center gap-1 border border-[#343832] bg-[#101110] px-2 py-1 text-[11px] text-[#A1A59D] hover:text-[#CFD6D2] cursor-pointer"
               aria-label="Reset graph view"
             >
               <RotateCcw className="h-3 w-3" />
@@ -386,7 +386,7 @@ export default function AttackChainCanvas({ graph, onSelectItem, hideInternalIns
                     fill="#E8E9E4"
                     fontSize="11.5"
                     fontWeight="600"
-                    fontFamily="Inter, sans-serif"
+                    fontFamily="Plus Jakarta Sans, sans-serif"
                   >
                     {displayLabel}
                   </text>
@@ -407,11 +407,11 @@ export default function AttackChainCanvas({ graph, onSelectItem, hideInternalIns
           </div>
           <span className="text-[#737970]">Drag background to pan · Click node or edge</span>
         </div>
-      </div>
+      </TgFrame>
 
       {!hideInternalInspector && (
-        <div className="xl:col-span-4 border border-[#343832] bg-[#171916] p-4">
-          <TechnicalLabel>NODE &amp; EDGE INSPECTOR</TechnicalLabel>
+        <TgFrame className="xl:col-span-4 p-4">
+          <TechnicalLabel tone="silver">NODE &amp; EDGE INSPECTOR</TechnicalLabel>
           <h4 className="mt-1 font-display text-sm font-semibold text-[#E8E9E4]">
             Relationship Provenance
           </h4>
@@ -444,7 +444,7 @@ export default function AttackChainCanvas({ graph, onSelectItem, hideInternalIns
             </div>
           ) : (
             <div className="mt-4 space-y-2.5 border-t border-[#343832] pt-4">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-[#A1A59D]">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-[#CFD6D2]">
                 <Info className="h-3.5 w-3.5 text-[#737970]" aria-hidden="true" />
                 <span>Reconstructed Attack Sequences</span>
               </div>
@@ -466,7 +466,7 @@ export default function AttackChainCanvas({ graph, onSelectItem, hideInternalIns
               )}
             </div>
           )}
-        </div>
+        </TgFrame>
       )}
     </div>
   );
