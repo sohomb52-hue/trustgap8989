@@ -820,7 +820,7 @@ export function DifferenceScrollSection() {
                       y="36"
                       fill="#E8E9E4"
                       fontSize="11"
-                      fontFamily="Bricolage Grotesque, sans-serif"
+                      fontFamily="Syne, sans-serif"
                     >
                       {n.label}
                     </text>

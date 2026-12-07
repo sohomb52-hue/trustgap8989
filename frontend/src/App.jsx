@@ -2,8 +2,12 @@ import { useState } from 'react';
 import { Menu } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { LandingNavbar } from './components/landing/LandingNavbar';
+import { SiteFooter } from './components/landing/SiteFooter';
 import { LandingPage } from './pages/LandingPage';
+import { CasesIndexPage, CaseStudyDetailPage } from './pages/CaseStudiesPages';
+import { CapabilitiesPage, AboutArchitecturePage } from './pages/CapabilitiesAndAboutPages';
 import { DocumentationPage } from './pages/DocumentationPage';
+import { InvestigationBriefPage } from './pages/InvestigationBriefPage';
 import { ForensicSidebar } from './components/ForensicSidebar';
 import { AuthPanel } from './components/AuthPanel';
 import { EvidenceIntakePanel } from './components/EvidenceIntakePanel';
@@ -14,6 +18,7 @@ import { EvidenceLibraryPage } from './pages/EvidenceLibraryPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { EmbedStudioPage } from './pages/EmbedStudioPage';
 import { TechnicalLabel, TgButton } from './components/ui';
+import { CASE_DOSSIERS } from './services/caseDossiersData';
 
 const VIEW_TITLES = {
   overview: 'Overview',
@@ -26,10 +31,10 @@ const VIEW_TITLES = {
   settings: 'Settings & Authentication',
 };
 
-function WorkspaceShell({ initialView = 'overview', onBackToLanding }) {
+function WorkspaceShell({ initialView = 'overview', initialCaseId = null, onBackToLanding }) {
   const { user, backendStatus, sandboxMode, logout } = useAuth();
   const [activeView, setActiveView] = useState(initialView);
-  const [focusedCaseId, setFocusedCaseId] = useState(null);
+  const [focusedCaseId, setFocusedCaseId] = useState(initialCaseId);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const openCase = (caseId) => {
@@ -133,48 +138,105 @@ function WorkspaceShell({ initialView = 'overview', onBackToLanding }) {
 }
 
 function TrustgapRouter() {
-  const [route, setRoute] = useState('landing'); // 'landing' | 'docs' | 'app'
+  const { setSandboxMode } = useAuth();
+  const [route, setRoute] = useState('home'); // 'home' | 'cases' | 'case-detail' | 'capabilities' | 'about' | 'docs' | 'brief' | 'app'
+  const [activeCaseSlug, setActiveCaseSlug] = useState(CASE_DOSSIERS[0].slug);
   const [appInitialView, setAppInitialView] = useState('overview');
+  const [appInitialCaseId, setAppInitialCaseId] = useState(null);
 
-  const launchApp = (view = 'overview') => {
+  const navigatePublic = (nextRoute) => {
+    setRoute(nextRoute);
+    window.scrollTo({ top: 0 });
+  };
+
+  const openCaseStudy = (slug) => {
+    setActiveCaseSlug(slug);
+    setRoute('case-detail');
+    window.scrollTo({ top: 0 });
+  };
+
+  const launchApp = (view = 'overview', caseId = null) => {
     setAppInitialView(view);
+    setAppInitialCaseId(caseId);
     setRoute('app');
     window.scrollTo({ top: 0 });
+  };
+
+  const launchCaseInWorkspace = (sandboxCaseId) => {
+    setSandboxMode(true);
+    launchApp('cases', sandboxCaseId);
   };
 
   if (route === 'app') {
     return (
       <WorkspaceShell
-        key={appInitialView}
+        key={`${appInitialView}:${appInitialCaseId || 'default'}`}
         initialView={appInitialView}
-        onBackToLanding={() => {
-          setRoute('landing');
-          window.scrollTo({ top: 0 });
-        }}
+        initialCaseId={appInitialCaseId}
+        onBackToLanding={() => navigatePublic('home')}
       />
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#101110] text-[#E8E9E4]">
+    <div className="min-h-screen flex flex-col bg-[#101110] text-[#E8E9E4]">
       <LandingNavbar
         activeRoute={route}
+        onNavigate={navigatePublic}
         onLaunchApp={() => launchApp('overview')}
         onOpenAuth={() => launchApp('settings')}
-        onNavigateDocs={() => {
-          setRoute('docs');
-          window.scrollTo({ top: 0 });
-        }}
-        onBackHome={() => {
-          setRoute('landing');
-          window.scrollTo({ top: 0 });
-        }}
       />
-      {route === 'landing' ? (
-        <LandingPage onLaunchApp={() => launchApp('overview')} />
-      ) : (
-        <DocumentationPage onLaunchApp={() => launchApp('overview')} />
-      )}
+
+      <div className="flex-1">
+        {route === 'home' && (
+          <LandingPage
+            onLaunchApp={launchApp}
+            onNavigate={navigatePublic}
+            onOpenCaseStudy={openCaseStudy}
+            onLaunchCaseWorkspace={launchCaseInWorkspace}
+          />
+        )}
+
+        {route === 'cases' && (
+          <CasesIndexPage
+            onOpenCaseStudy={openCaseStudy}
+            onLaunchCaseWorkspace={launchCaseInWorkspace}
+          />
+        )}
+
+        {route === 'case-detail' && (
+          <CaseStudyDetailPage
+            slug={activeCaseSlug}
+            onBackToCases={() => navigatePublic('cases')}
+            onSelectCaseStudy={openCaseStudy}
+            onLaunchCaseWorkspace={launchCaseInWorkspace}
+          />
+        )}
+
+        {route === 'capabilities' && (
+          <CapabilitiesPage
+            onLaunchApp={launchApp}
+            onOpenBrief={() => navigatePublic('brief')}
+          />
+        )}
+
+        {route === 'about' && (
+          <AboutArchitecturePage
+            onLaunchApp={launchApp}
+            onNavigateDocs={() => navigatePublic('docs')}
+          />
+        )}
+
+        {route === 'docs' && (
+          <DocumentationPage onLaunchApp={() => launchApp('overview')} />
+        )}
+
+        {route === 'brief' && (
+          <InvestigationBriefPage onLaunchWorkspace={launchApp} />
+        )}
+      </div>
+
+      <SiteFooter onNavigate={navigatePublic} onLaunchApp={launchApp} />
     </div>
   );
 }

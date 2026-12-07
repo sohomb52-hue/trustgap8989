@@ -386,7 +386,7 @@ export default function AttackChainCanvas({ graph, onSelectItem, hideInternalIns
                     fill="#E8E9E4"
                     fontSize="11.5"
                     fontWeight="600"
-                    fontFamily="Plus Jakarta Sans, sans-serif"
+                    fontFamily="Inter, sans-serif"
                   >
                     {displayLabel}
                   </text>

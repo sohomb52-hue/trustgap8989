@@ -2,80 +2,70 @@ import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { TgButton } from '../ui';
 
-export function LandingNavbar({ onLaunchApp, onOpenAuth, onNavigateDocs, activeRoute, onBackHome }) {
+const NAV_ITEMS = [
+  { id: 'cases', label: 'Cases' },
+  { id: 'capabilities', label: 'Capabilities' },
+  { id: 'about', label: 'About' },
+  { id: 'docs', label: 'Docs' },
+  { id: 'brief', label: 'Brief' },
+];
+
+export function LandingNavbar({
+  activeRoute,
+  onNavigate,
+  onLaunchApp,
+  onOpenAuth,
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const jumpTo = (id) => {
+  const go = (routeId) => {
     setMobileOpen(false);
-    if (activeRoute !== 'landing') {
-      onBackHome();
-      setTimeout(() => {
-        const el = document.getElementById(id);
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      }, 60);
-      return;
-    }
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    onNavigate(routeId);
   };
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#343832] bg-[#101110]/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-8 px-5 py-3.5 lg:px-8">
-        {/* Zone 1: Single text element wordmark */}
+      <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-6 px-5 py-3.5 lg:px-8">
+        {/* Zone 1: Wordmark */}
         <button
           type="button"
-          onClick={() => {
-            setMobileOpen(false);
-            onBackHome();
-          }}
+          onClick={() => go('home')}
           className="font-display text-base font-bold tracking-[0.06em] text-[#CFD6D2] hover:text-[#C8D76A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           TRUSTGAP
         </button>
 
-        {/* Zone 2: 4 concise single-line text links */}
+        {/* Zone 2: Concise Multi-Page Navigation Links */}
         <nav className="hidden md:flex items-center gap-7 text-sm text-[#A1A59D]" aria-label="Primary">
-          <button
-            type="button"
-            onClick={() => jumpTo('platform')}
-            className="hover:text-[#CFD6D2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Platform
-          </button>
-          <button
-            type="button"
-            onClick={() => jumpTo('investigations-narrative')}
-            className="hover:text-[#CFD6D2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Investigations
-          </button>
-          <button
-            type="button"
-            onClick={() => jumpTo('intelligence-chain')}
-            className="hover:text-[#CFD6D2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Intelligence
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMobileOpen(false);
-              onNavigateDocs();
-            }}
-            className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              activeRoute === 'docs' ? 'text-[#C8D76A]' : 'hover:text-[#CFD6D2]'
-            }`}
-          >
-            Documentation
-          </button>
+          {NAV_ITEMS.map((item) => {
+            const isActive =
+              activeRoute === item.id ||
+              (item.id === 'cases' && activeRoute === 'case-detail');
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => go(item.id)}
+                className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  isActive
+                    ? 'text-[#C8D76A] font-medium'
+                    : 'hover:text-[#CFD6D2]'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
         </nav>
 
         {/* Zone 3: Sign in + Primary Split CTA */}
         <div className="hidden md:flex items-center gap-5 shrink-0">
           <button
             type="button"
-            onClick={onOpenAuth}
+            onClick={() => {
+              setMobileOpen(false);
+              onOpenAuth();
+            }}
             className="text-sm text-[#A1A59D] hover:text-[#CFD6D2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Sign in
@@ -97,41 +87,36 @@ export function LandingNavbar({ onLaunchApp, onOpenAuth, onNavigateDocs, activeR
         </button>
       </div>
 
-      {/* Purpose-designed Mobile Drawer */}
+      {/* Responsive Mobile Drawer */}
       {mobileOpen && (
         <div className="border-t border-[#343832] bg-[#171916] px-5 py-4 md:hidden">
-          <div className="flex flex-col space-y-3 text-sm text-[#E8E9E4]">
+          <div className="flex flex-col space-y-2.5 text-sm text-[#E8E9E4]">
             <button
               type="button"
-              onClick={() => jumpTo('platform')}
-              className="py-1.5 text-left text-[#A1A59D] hover:text-[#CFD6D2]"
+              onClick={() => go('home')}
+              className={`py-1.5 text-left ${
+                activeRoute === 'home' ? 'text-[#C8D76A] font-medium' : 'text-[#A1A59D]'
+              }`}
             >
-              Platform
+              Home
             </button>
-            <button
-              type="button"
-              onClick={() => jumpTo('investigations-narrative')}
-              className="py-1.5 text-left text-[#A1A59D] hover:text-[#CFD6D2]"
-            >
-              Investigations
-            </button>
-            <button
-              type="button"
-              onClick={() => jumpTo('intelligence-chain')}
-              className="py-1.5 text-left text-[#A1A59D] hover:text-[#CFD6D2]"
-            >
-              Intelligence
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onNavigateDocs();
-              }}
-              className="py-1.5 text-left text-[#A1A59D] hover:text-[#CFD6D2]"
-            >
-              Documentation
-            </button>
+            {NAV_ITEMS.map((item) => {
+              const isActive =
+                activeRoute === item.id ||
+                (item.id === 'cases' && activeRoute === 'case-detail');
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => go(item.id)}
+                  className={`py-1.5 text-left ${
+                    isActive ? 'text-[#C8D76A] font-medium' : 'text-[#A1A59D] hover:text-[#CFD6D2]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
             <div className="flex items-center gap-3 border-t border-[#343832] pt-3">
               <TgButton
                 variant="secondary"
@@ -154,7 +139,7 @@ export function LandingNavbar({ onLaunchApp, onOpenAuth, onNavigateDocs, activeR
                   onLaunchApp();
                 }}
               >
-                Launch Investigator
+                Launch Workspace
               </TgButton>
             </div>
           </div>

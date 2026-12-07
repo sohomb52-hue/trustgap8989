@@ -408,7 +408,7 @@ export function SignatureChainSection() {
                       fill="#E8E9E4"
                       fontSize="11"
                       fontWeight="600"
-                      fontFamily="Bricolage Grotesque, sans-serif"
+                      fontFamily="Syne, sans-serif"
                     >
                       {node.label}
                     </text>
