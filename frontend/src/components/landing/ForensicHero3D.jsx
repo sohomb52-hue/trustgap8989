@@ -336,7 +336,8 @@ export function ForensicHero3D({ className = '' }) {
         };
       }
 
-      const clock = new THREE.Clock();
+      const timer = new THREE.Timer();
+      timer.connect(document);
       let blendChrome = modeRef.current === 'chrome' ? 1 : 0;
       let lastDrawAt = 0;
 
@@ -350,7 +351,8 @@ export function ForensicHero3D({ className = '' }) {
         }
         lastDrawAt = now;
 
-        const elapsed = clock.getElapsedTime();
+        timer.update(now);
+        const elapsed = timer.getElapsed();
         const isChromeMode = modeRef.current === 'chrome';
         blendChrome += ((isChromeMode ? 1 : 0) - blendChrome) * 0.08;
 
@@ -406,6 +408,7 @@ export function ForensicHero3D({ className = '' }) {
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onPointerUp);
         if (resizeObserver) resizeObserver.disconnect();
+        timer.dispose();
         disposables.forEach((r) => r.dispose?.());
         if (envTarget) envTarget.dispose();
         if (pmremGenerator) pmremGenerator.dispose();

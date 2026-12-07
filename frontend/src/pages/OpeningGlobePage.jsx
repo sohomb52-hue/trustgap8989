@@ -494,7 +494,8 @@ export function OpeningGlobePage({ onEnter }) {
         };
       }
 
-      const clock = new THREE.Clock();
+      const timer = new THREE.Timer();
+      timer.connect(document);
       let lastDrawAt = 0;
 
       const animate = () => {
@@ -507,7 +508,8 @@ export function OpeningGlobePage({ onEnter }) {
         }
         lastDrawAt = now;
 
-        const elapsed = clock.getElapsedTime();
+        timer.update(now);
+        const elapsed = timer.getElapsed();
         uniforms.uTime.value = elapsed;
 
         if (!isDragging && !burstActive) {
@@ -557,6 +559,7 @@ export function OpeningGlobePage({ onEnter }) {
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onPointerUp);
         if (resizeObserver) resizeObserver.disconnect();
+        timer.dispose();
         disposables.forEach((r) => r.dispose?.());
         if (renderer) renderer.dispose();
       };
