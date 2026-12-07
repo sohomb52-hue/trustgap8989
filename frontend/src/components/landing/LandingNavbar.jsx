@@ -24,7 +24,7 @@ export function LandingNavbar({
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#343832] bg-[#101110]/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-[#343832] bg-[#101110]">
       <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-6 px-5 py-3.5 lg:px-8">
         {/* Zone 1: Wordmark */}
         <button

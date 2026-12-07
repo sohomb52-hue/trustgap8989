@@ -40,9 +40,9 @@ export function OverviewPage({ onOpenCase, onNewInvestigation, onOpenSettings })
 
   if (backendStatus !== 'connected' && !sandboxMode) {
     return (
-      <TgFrame className="mx-auto max-w-3xl p-8">
+      <TgFrame className="mx-auto max-w-3xl py-10">
         <TechnicalLabel tone="silver">BACKEND CONNECTION REQUIRED</TechnicalLabel>
-        <h2 className="mt-2 font-display text-xl font-semibold text-[#E8E9E4]">
+        <h2 className="mt-2 font-display text-2xl font-semibold text-[#E8E9E4]">
           Rust Investigation Server Offline
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-[#A1A59D]">
@@ -87,9 +87,9 @@ export function OverviewPage({ onOpenCase, onNewInvestigation, onOpenSettings })
   const recentActivity = overview?.recent_activity || [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {sandboxMode && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border border-[#D4A05C]/50 bg-[#20231F] px-4 py-2.5 text-xs text-[#D4A05C]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-b border-l-2 border-[#D4A05C] bg-[#171916] px-4 py-2.5 text-xs text-[#D4A05C]">
           <span>
             SANDBOX DATASET ACTIVE — Viewing static demonstration records. Live telemetry is never
             simulated when the Rust backend is unreachable.
@@ -106,23 +106,23 @@ export function OverviewPage({ onOpenCase, onNewInvestigation, onOpenSettings })
 
       {error && <ErrorState message={error} onRetry={loadOverview} />}
 
-      {/* Factual Summary Strip */}
-      <TgFrame className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#343832]">
-        <div className="p-5">
+      {/* Factual Summary Strip — Open Hairline Grid */}
+      <TgFrame className="grid grid-cols-1 border-b border-[#343832] sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#343832]">
+        <div className="py-5 sm:pr-6">
           <TechnicalLabel tone="silver">TOTAL INVESTIGATIONS</TechnicalLabel>
           <div className="mt-2 font-mono-tabular text-3xl font-semibold text-[#CFD6D2]">
             {metrics.total_investigations}
           </div>
           <div className="mt-1 text-xs text-[#737970]">Permitted cases in workspace</div>
         </div>
-        <div className="p-5">
+        <div className="py-5 sm:px-6">
           <TechnicalLabel tone="silver">HIGH-RISK FINDINGS</TechnicalLabel>
           <div className="mt-2 font-mono-tabular text-3xl font-semibold text-[#D85D55]">
             {metrics.high_risk_findings}
           </div>
           <div className="mt-1 text-xs text-[#737970]">Cases rated high or critical</div>
         </div>
-        <div className="p-5 flex items-start justify-between gap-3">
+        <div className="py-5 sm:pl-6 flex items-start justify-between gap-3">
           <div>
             <TechnicalLabel tone="silver">PENDING ANALYSIS</TechnicalLabel>
             <div className="mt-2 font-mono-tabular text-3xl font-semibold text-[#D4A05C]">
@@ -134,7 +134,7 @@ export function OverviewPage({ onOpenCase, onNewInvestigation, onOpenSettings })
             <button
               type="button"
               onClick={loadOverview}
-              className="tg-chamfer-btn border border-[#343832] bg-[#101110] p-2 text-[#A1A59D] hover:text-[#CFD6D2] hover:border-[#CFD6D2]/60 cursor-pointer"
+              className="tg-chamfer-btn border border-[#343832] bg-[#171916] p-2 text-[#A1A59D] hover:text-[#CFD6D2] hover:border-[#CFD6D2] cursor-pointer"
               aria-label="Refresh overview"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -145,7 +145,7 @@ export function OverviewPage({ onOpenCase, onNewInvestigation, onOpenSettings })
 
       {/* Primary Recent Investigations Table */}
       <TgFrame>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#343832] px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#343832] py-3.5">
           <div>
             <TechnicalLabel tone="silver">ACTIVE CASE LEDGER</TechnicalLabel>
             <h2 className="mt-0.5 font-display text-base font-semibold text-[#E8E9E4]">
@@ -158,18 +158,18 @@ export function OverviewPage({ onOpenCase, onNewInvestigation, onOpenSettings })
         </div>
 
         {recentInvestigations.length === 0 ? (
-          <div className="px-5 py-10 text-center text-xs text-[#737970]">
+          <div className="border-b border-[#343832] py-10 text-center text-xs text-[#737970]">
             No investigations recorded yet. Submit a suspicious URL, message, document, or QR code
             to begin.
           </div>
         ) : (
-          <div className="divide-y divide-[#343832]">
+          <div className="divide-y divide-[#343832] border-b border-[#343832]">
             {recentInvestigations.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => onOpenCase(item.id)}
-                className="flex w-full flex-wrap items-center justify-between gap-4 px-5 py-4 text-left hover:bg-[#20231F] transition-colors cursor-pointer"
+                className="flex w-full flex-wrap items-center justify-between gap-4 border-l-2 border-l-transparent py-4 pr-3 pl-2 text-left hover:border-l-[#C8D76A] hover:bg-[#20231F] transition-colors cursor-pointer"
               >
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-display text-sm font-semibold text-[#E8E9E4]">
@@ -195,40 +195,40 @@ export function OverviewPage({ onOpenCase, onNewInvestigation, onOpenSettings })
       </TgFrame>
 
       {/* Secondary Ledger: Recent Indicators + Activity */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <TgFrame className="lg:col-span-7">
-          <div className="border-b border-[#343832] px-5 py-3.5">
+          <div className="border-b border-[#343832] py-3.5">
             <TechnicalLabel>EXTRACTED ARTIFACTS</TechnicalLabel>
             <h3 className="mt-0.5 font-display text-sm font-semibold text-[#E8E9E4]">
               Recent Indicators
             </h3>
           </div>
           {recentIndicators.length === 0 ? (
-            <div className="px-5 py-8 text-center text-xs text-[#737970]">
+            <div className="py-8 text-center text-xs text-[#737970]">
               No indicators extracted yet.
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto border-b border-[#343832]">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#343832] bg-[#101110] font-mono-tabular text-[11px] text-[#737970]">
+                <thead className="border-b border-[#343832] font-mono-tabular text-[11px] text-[#737970]">
                   <tr>
-                    <th className="px-4 py-2.5 font-medium">TYPE</th>
+                    <th className="py-2.5 pr-4 font-medium">TYPE</th>
                     <th className="px-4 py-2.5 font-medium">INDICATOR</th>
                     <th className="px-4 py-2.5 font-medium">SOURCE</th>
-                    <th className="px-4 py-2.5 font-medium text-right">CONF.</th>
+                    <th className="py-2.5 pl-4 font-medium text-right">CONF.</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#343832]">
                   {recentIndicators.map((ind) => (
-                    <tr key={ind.id} className="hover:bg-[#20231F]/70">
-                      <td className="px-4 py-2.5 font-mono-tabular text-[#7896AE]">
+                    <tr key={ind.id} className="hover:bg-[#20231F]">
+                      <td className="py-2.5 pr-4 font-mono-tabular text-[#7896AE]">
                         {ind.indicator_type}
                       </td>
                       <td className="max-w-xs truncate px-4 py-2.5 font-mono-tabular text-[#E8E9E4]">
                         {ind.normalized_value}
                       </td>
                       <td className="px-4 py-2.5 text-[#A1A59D]">{ind.source}</td>
-                      <td className="px-4 py-2.5 text-right font-mono-tabular text-[#C8D76A]">
+                      <td className="py-2.5 pl-4 text-right font-mono-tabular text-[#C8D76A]">
                         {Math.round((ind.confidence || 0) * 100)}%
                       </td>
                     </tr>
@@ -239,21 +239,21 @@ export function OverviewPage({ onOpenCase, onNewInvestigation, onOpenSettings })
           )}
         </TgFrame>
 
-        <TgFrame className="lg:col-span-5">
-          <div className="border-b border-[#343832] px-5 py-3.5">
+        <TgFrame className="lg:col-span-5 lg:border-l lg:border-[#343832] lg:pl-8">
+          <div className="border-b border-[#343832] py-3.5">
             <TechnicalLabel tone="silver">AUDIT &amp; TIMELINE</TechnicalLabel>
             <h3 className="mt-0.5 font-display text-sm font-semibold text-[#E8E9E4]">
               Investigation Activity
             </h3>
           </div>
           {recentActivity.length === 0 ? (
-            <div className="px-5 py-8 text-center text-xs text-[#737970]">
+            <div className="py-8 text-center text-xs text-[#737970]">
               No timeline events recorded yet.
             </div>
           ) : (
-            <ul className="divide-y divide-[#343832]">
+            <ul className="divide-y divide-[#343832] border-b border-[#343832]">
               {recentActivity.map((ev) => (
-                <li key={ev.id} className="px-5 py-3.5 text-xs">
+                <li key={ev.id} className="py-3.5 text-xs">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-medium text-[#E8E9E4]">{ev.title}</span>
                     <span className="font-mono-tabular text-[11px] text-[#737970]">

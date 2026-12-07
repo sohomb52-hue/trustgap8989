@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
+import { CyberTopographyBackdrop } from '../components/CyberTopographyBackdrop';
 import { ForensicHero3D } from '../components/landing/ForensicHero3D';
 import {
   DifferenceScrollSection,
@@ -7,7 +8,7 @@ import {
 } from '../components/landing/LandingHeroAndNarrative';
 import { ANALYSIS_MODES, CASE_DOSSIERS } from '../services/caseDossiersData';
 import { RiskSummaryLine } from '../components/RiskBadgeText';
-import { AsciiSchematic, TechnicalLabel, TgButton, TgFrame } from '../components/ui';
+import { AsciiSchematic, TechnicalLabel, TgButton } from '../components/ui';
 
 const HERO_WORDS = ['Every', 'scam', 'leaves', 'a', 'trail.'];
 
@@ -24,10 +25,12 @@ export function LandingPage({
     ANALYSIS_MODES.find((mode) => mode.id === activeModeId) || ANALYSIS_MODES[0];
 
   return (
-    <main className="bg-[#101110] text-[#E8E9E4]">
-      {/* 1. Three.js 3D Chrome + Particle Hero */}
-      <section className="relative border-b border-[#343832] bg-[#101110] tg-grid-bg overflow-hidden">
-        <div className="mx-auto grid min-h-[calc(100vh-58px)] max-w-[1360px] grid-cols-1 items-center gap-10 px-5 py-12 lg:grid-cols-12 lg:px-8 lg:py-16">
+    <main className="text-[#E8E9E4]">
+      {/* 1. Three.js 3D Chrome + Particle Hero over Cyber-Topography Studio Backdrop */}
+      <section className="relative border-b border-[#343832] overflow-hidden">
+        <CyberTopographyBackdrop variant="studio" />
+
+        <div className="relative z-10 mx-auto grid min-h-[calc(100vh-58px)] max-w-[1360px] grid-cols-1 items-center gap-12 px-5 py-12 lg:grid-cols-12 lg:px-8 lg:py-16">
           <div className="lg:col-span-6 space-y-6">
             <TechnicalLabel tone="silver">
               DIGITAL FORENSICS · SOCIAL-ENGINEERING INTELLIGENCE
@@ -83,8 +86,8 @@ export function LandingPage({
               </TgButton>
             </motion.div>
 
-            {/* Titanium Silver Technical Spec Strip */}
-            <div className="grid grid-cols-3 gap-4 border-t border-[#CFD6D2]/25 pt-6 max-w-lg">
+            {/* Open Hairline Technical Spec Strip */}
+            <div className="grid grid-cols-3 gap-5 border-t border-[#343832] pt-6 max-w-lg">
               <div>
                 <div className="font-mono-tabular text-[11px] text-[#737970]">ARTIFACTS</div>
                 <div className="mt-1 font-display text-sm font-semibold text-[#CFD6D2]">
@@ -112,10 +115,10 @@ export function LandingPage({
         </div>
       </section>
 
-      {/* 2. Three Ways TRUSTGAP Investigates (Interactive Capability Selector) */}
-      <section className="border-b border-[#343832] bg-[#171916] py-20 lg:py-28">
+      {/* 2. Three Ways TRUSTGAP Investigates (Open Hairline Grid, Zero Boxes) */}
+      <section className="relative border-b border-[#343832] tg-studio-alt py-20 lg:py-28">
         <div className="mx-auto max-w-[1360px] px-5 lg:px-8 space-y-12">
-          <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="flex flex-wrap items-end justify-between gap-6 border-b border-[#343832] pb-8">
             <div className="max-w-2xl">
               <TechnicalLabel tone="silver">02 · THREE WAYS TRUSTGAP INVESTIGATES</TechnicalLabel>
               <h2 className="mt-3 font-display text-3xl font-bold text-[#E8E9E4] sm:text-4xl [text-wrap:balance]">
@@ -132,9 +135,9 @@ export function LandingPage({
             </TgButton>
           </div>
 
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-            {/* Left Interactive Mode List */}
-            <div className="lg:col-span-5 space-y-3">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+            {/* Left Open Typographic Mode Index */}
+            <div className="lg:col-span-5 divide-y divide-[#343832] border-t border-b border-[#343832]">
               {ANALYSIS_MODES.map((mode) => {
                 const selected = mode.id === activeMode.id;
                 return (
@@ -142,43 +145,40 @@ export function LandingPage({
                     key={mode.id}
                     type="button"
                     onClick={() => setActiveModeId(mode.id)}
-                    className="block w-full text-left cursor-pointer"
+                    className={`block w-full py-5 pr-4 text-left transition-colors cursor-pointer border-l-2 ${
+                      selected
+                        ? 'border-l-[#C8D76A] pl-4 bg-[#20231F]'
+                        : 'border-l-transparent pl-3 hover:border-l-[#CFD6D2]'
+                    }`}
                   >
-                    <TgFrame
-                      interactive
-                      active={selected}
-                      tone={selected ? 'elevated' : 'dark'}
-                      className="p-5"
-                    >
-                      <div className="flex items-start gap-4">
-                        <span
-                          className={`font-display text-2xl font-bold ${
-                            selected ? 'text-[#C8D76A]' : 'text-[#CFD6D2]/60'
-                          }`}
-                        >
-                          {mode.num}
-                        </span>
-                        <div className="space-y-1">
-                          <div className="font-mono-tabular text-[11px] text-[#737970]">
-                            {mode.code}
-                          </div>
-                          <h3 className="font-display text-lg font-semibold text-[#E8E9E4]">
-                            {mode.title}
-                          </h3>
-                          <p className="text-xs leading-relaxed text-[#A1A59D]">
-                            {mode.shortDesc}
-                          </p>
+                    <div className="flex items-start gap-4">
+                      <span
+                        className={`font-display text-2xl font-bold ${
+                          selected ? 'text-[#C8D76A]' : 'text-[#737970]'
+                        }`}
+                      >
+                        {mode.num}
+                      </span>
+                      <div className="space-y-1">
+                        <div className="font-mono-tabular text-[11px] text-[#737970]">
+                          {mode.code}
                         </div>
+                        <h3 className="font-display text-lg font-semibold text-[#E8E9E4]">
+                          {mode.title}
+                        </h3>
+                        <p className="text-xs leading-relaxed text-[#A1A59D]">
+                          {mode.shortDesc}
+                        </p>
                       </div>
-                    </TgFrame>
+                    </div>
                   </button>
                 );
               })}
             </div>
 
-            {/* Right Synchronized Pipeline Inspector */}
-            <TgFrame tone="dark" className="lg:col-span-7 p-6 lg:p-8 space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#343832] pb-4">
+            {/* Right Unboxed Synchronized Pipeline Readout */}
+            <div className="lg:col-span-7 lg:border-l lg:border-[#343832] lg:pl-10 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#343832] pb-4">
                 <div>
                   <TechnicalLabel tone="citron">{activeMode.code}</TechnicalLabel>
                   <h3 className="mt-1 font-display text-2xl font-bold text-[#E8E9E4]">
@@ -204,38 +204,40 @@ export function LandingPage({
                 }))}
               />
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
+              <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 pt-2">
+                <div className="space-y-2.5">
                   <TechnicalLabel>EXTRACTION SCOPE</TechnicalLabel>
-                  <ul className="space-y-2 text-xs leading-relaxed text-[#A1A59D]">
+                  <ul className="space-y-2.5 text-xs leading-relaxed text-[#A1A59D]">
                     {activeMode.deliverables.map((item, i) => (
-                      <li key={i} className="border-l border-[#C8D76A] pl-2.5 text-[#E8E9E4]">
+                      <li key={i} className="border-l-2 border-[#C8D76A] pl-3 text-[#E8E9E4]">
                         {item}
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="space-y-3 border border-[#343832] bg-[#171916] p-4">
+                <div className="space-y-4 border-t sm:border-t-0 sm:border-l border-[#343832] pt-4 sm:pt-0 sm:pl-6">
                   {activeMode.metrics.slice(0, 2).map((m) => (
                     <div key={m.label}>
                       <div className="font-mono-tabular text-[10px] text-[#737970]">{m.label}</div>
-                      <div className="mt-0.5 font-mono-tabular text-xs font-medium text-[#CFD6D2]">
+                      <div className="mt-1 font-mono-tabular text-xs font-medium text-[#CFD6D2]">
                         {m.value}
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
-            </TgFrame>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 3. Selected Case Dossiers Showcase */}
-      <section className="border-b border-[#343832] bg-[#101110] py-20 lg:py-28">
-        <div className="mx-auto max-w-[1360px] px-5 lg:px-8 space-y-12">
-          <div className="flex flex-wrap items-end justify-between gap-6">
+      {/* 3. Selected Case Dossiers (3-Column Hairline Ledger, Zero Boxes) */}
+      <section className="relative border-b border-[#343832] overflow-hidden py-20 lg:py-28">
+        <CyberTopographyBackdrop variant="studio" />
+
+        <div className="relative z-10 mx-auto max-w-[1360px] px-5 lg:px-8 space-y-12">
+          <div className="flex flex-wrap items-end justify-between gap-6 border-b border-[#343832] pb-8">
             <div className="max-w-2xl">
               <TechnicalLabel tone="silver">03 · SELECTED CASE DOSSIERS</TechnicalLabel>
               <h2 className="mt-3 font-display text-3xl font-bold text-[#E8E9E4] sm:text-4xl [text-wrap:balance]">
@@ -252,12 +254,13 @@ export function LandingPage({
             </TgButton>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {CASE_DOSSIERS.map((dossier) => (
-              <TgFrame
+          <div className="grid grid-cols-1 divide-y lg:divide-y-0 lg:divide-x divide-[#343832] border-t border-b border-[#343832] lg:grid-cols-3">
+            {CASE_DOSSIERS.map((dossier, idx) => (
+              <div
                 key={dossier.slug}
-                interactive
-                className="p-6 flex flex-col justify-between space-y-6"
+                className={`py-8 lg:py-10 flex flex-col justify-between space-y-6 ${
+                  idx === 0 ? 'lg:pr-8' : idx === 1 ? 'lg:px-8' : 'lg:pl-8'
+                }`}
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between font-mono-tabular text-xs">
@@ -300,7 +303,7 @@ export function LandingPage({
                     </TgButton>
                   </div>
                 </div>
-              </TgFrame>
+              </div>
             ))}
           </div>
         </div>
@@ -311,9 +314,9 @@ export function LandingPage({
       <DifferenceScrollSection />
 
       {/* 5. Forensic Discipline / Craft Monograph & Final CTA */}
-      <section className="bg-[#171916] py-20 lg:py-28">
-        <div className="mx-auto max-w-[1360px] px-5 lg:px-8 space-y-10">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+      <section className="tg-studio-alt py-20 lg:py-28">
+        <div className="mx-auto max-w-[1360px] px-5 lg:px-8">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center border-t border-[#343832] pt-12">
             <div className="lg:col-span-7 space-y-4">
               <TechnicalLabel tone="silver">06 · FORENSIC DISCIPLINE</TechnicalLabel>
               <h2 className="font-display text-3xl font-bold text-[#E8E9E4] sm:text-5xl [text-wrap:balance]">

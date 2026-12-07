@@ -195,7 +195,7 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
 
   if (backendStatus !== 'connected' && !sandboxMode) {
     return (
-      <TgFrame className="mx-auto max-w-3xl p-8">
+      <TgFrame className="mx-auto max-w-3xl py-10">
         <TechnicalLabel tone="silver">RUST BACKEND REQUIRED</TechnicalLabel>
         <h2 className="mt-2 font-display text-xl font-semibold text-[#E8E9E4]">
           Rust Backend Not Connected
@@ -222,9 +222,9 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
   const activeEvidence = evidence.find((ev) => ev.id === selectedEvidenceId) || evidence[0] || null;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {sandboxMode && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border border-[#D4A05C]/50 bg-[#20231F] px-4 py-2.5 text-xs text-[#D4A05C]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-b border-l-2 border-[#D4A05C] bg-[#171916] px-4 py-2.5 text-xs text-[#D4A05C]">
           <span>
             SANDBOX DATASET ACTIVE — Inspecting static demonstration cases. Connect the Rust backend
             for live URL, DNS, TLS, RDAP, OCR, QR, and correlation jobs.
@@ -241,18 +241,18 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
 
       {error && <ErrorState message={error} onRetry={loadSelectedDetails} />}
 
-      {/* 3-Region Forensic Workspace */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        {/* LEFT REGION: Compact Case Queue & Evidence Artifacts Nav */}
-        <aside className="xl:col-span-3 space-y-3">
+      {/* 3-Region Open Hairline Forensic Workspace */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+        {/* LEFT REGION: Open Case Queue & Evidence Artifacts Nav */}
+        <aside className="xl:col-span-3 space-y-5">
           {!sandboxMode && user && (
-            <form onSubmit={handleCreateCase} className="flex gap-1.5">
+            <form onSubmit={handleCreateCase} className="flex items-end gap-2">
               <input
                 type="text"
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 placeholder="New case title..."
-                className="min-w-0 flex-1 rounded-[3px] border border-[#343832] bg-[#171916] px-2.5 py-1.5 text-xs text-[#E8E9E4] focus:border-[#C8D76A] focus:outline-none"
+                className="tg-underline-input min-w-0 flex-1 py-1.5 text-xs placeholder:text-[#737970]"
                 aria-label="New investigation title"
               />
               <TgButton type="submit" size="sm" disabled={creating}>
@@ -262,17 +262,17 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
             </form>
           )}
 
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex gap-1 border border-[#343832] bg-[#171916] p-0.5 text-[11px]">
+          <div className="flex items-center justify-between gap-2 border-b border-[#343832] pb-2">
+            <div className="flex gap-3 text-[11px]">
               {['all', 'requires_review', 'completed'].map((st) => (
                 <button
                   key={st}
                   type="button"
                   onClick={() => setStatusFilter(st)}
-                  className={`rounded-[2px] px-2 py-1 capitalize whitespace-nowrap cursor-pointer ${
+                  className={`border-b-2 pb-1 capitalize whitespace-nowrap cursor-pointer transition-colors ${
                     statusFilter === st
-                      ? 'bg-[#20231F] text-[#C8D76A] font-medium'
-                      : 'text-[#A1A59D] hover:text-[#E8E9E4]'
+                      ? 'border-[#C8D76A] text-[#C8D76A] font-semibold'
+                      : 'border-transparent text-[#A1A59D] hover:text-[#E8E9E4]'
                   }`}
                 >
                   {st.replace('_', ' ')}
@@ -283,19 +283,19 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
             <button
               type="button"
               onClick={loadCases}
-              className="rounded-[2px] border border-[#343832] bg-[#171916] p-1.5 text-[#A1A59D] hover:text-[#E8E9E4] cursor-pointer"
+              className="tg-chamfer-btn border border-[#343832] bg-[#171916] p-1.5 text-[#A1A59D] hover:text-[#E8E9E4] cursor-pointer"
               aria-label="Refresh investigations"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loadingList ? 'animate-spin' : ''}`} />
             </button>
           </div>
 
-          <div className="divide-y divide-[#343832] border border-[#343832] bg-[#171916]">
-            <div className="px-3.5 py-2 bg-[#101110]">
+          <div className="divide-y divide-[#343832] border-t border-b border-[#343832]">
+            <div className="py-2">
               <TechnicalLabel tone="silver">CASE QUEUE ({cases.length})</TechnicalLabel>
             </div>
             {cases.length === 0 ? (
-              <div className="px-4 py-8 text-center text-xs text-[#737970]">
+              <div className="py-8 text-center text-xs text-[#737970]">
                 No investigations yet.
               </div>
             ) : (
@@ -306,8 +306,10 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
                     key={item.id}
                     type="button"
                     onClick={() => setSelectedId(item.id)}
-                    className={`block w-full px-3.5 py-3 text-left transition-colors cursor-pointer ${
-                      active ? 'bg-[#20231F]' : 'hover:bg-[#20231F]/50'
+                    className={`block w-full border-l-2 py-3.5 pr-3 text-left transition-colors cursor-pointer ${
+                      active
+                        ? 'border-[#C8D76A] bg-[#20231F] pl-3'
+                        : 'border-transparent pl-2 hover:border-[#CFD6D2] hover:bg-[#171916]'
                     }`}
                   >
                     <div className="truncate font-display text-xs font-semibold text-[#E8E9E4]">
@@ -330,45 +332,49 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
             )}
           </div>
 
-          {/* Case Evidence Artifact Quick Index */}
           {selectedCase && (
-            <div className="divide-y divide-[#343832] border border-[#343832] bg-[#171916]">
-              <div className="px-3.5 py-2 bg-[#101110]">
+            <div className="divide-y divide-[#343832] border-t border-b border-[#343832]">
+              <div className="py-2">
                 <TechnicalLabel>CASE ARTIFACTS ({evidence.length})</TechnicalLabel>
               </div>
               {evidence.length === 0 ? (
-                <div className="px-3.5 py-4 text-xs text-[#737970]">No artifacts attached.</div>
+                <div className="py-4 text-xs text-[#737970]">No artifacts attached.</div>
               ) : (
-                evidence.map((ev) => (
-                  <button
-                    key={ev.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedEvidenceId(ev.id);
-                      setActiveTab('evidence');
-                    }}
-                    className={`flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs hover:bg-[#20231F] cursor-pointer ${
-                      activeEvidence?.id === ev.id && activeTab === 'evidence' ? 'bg-[#20231F]' : ''
-                    }`}
-                  >
-                    <span className="truncate text-[#E8E9E4]">
-                      {ev.source_label || ev.evidence_type}
-                    </span>
-                    <span className="font-mono-tabular text-[10px] text-[#7896AE] shrink-0">
-                      {ev.evidence_type}
-                    </span>
-                  </button>
-                ))
+                evidence.map((ev) => {
+                  const isActive = activeEvidence?.id === ev.id && activeTab === 'evidence';
+                  return (
+                    <button
+                      key={ev.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedEvidenceId(ev.id);
+                        setActiveTab('evidence');
+                      }}
+                      className={`flex w-full items-center justify-between gap-2 border-l-2 py-2.5 pr-2 text-left text-xs transition-colors cursor-pointer ${
+                        isActive
+                          ? 'border-[#C8D76A] bg-[#20231F] pl-3'
+                          : 'border-transparent pl-2 hover:bg-[#171916]'
+                      }`}
+                    >
+                      <span className="truncate text-[#E8E9E4]">
+                        {ev.source_label || ev.evidence_type}
+                      </span>
+                      <span className="font-mono-tabular text-[10px] text-[#7896AE] shrink-0">
+                        {ev.evidence_type}
+                      </span>
+                    </button>
+                  );
+                })
               )}
             </div>
           )}
         </aside>
 
         {/* CENTER REGION: Investigation Header, Graph Canvas, Risk, Evidence Viewer */}
-        <section className="xl:col-span-6 space-y-4 min-w-0">
+        <section className="xl:col-span-6 xl:border-l xl:border-[#343832] xl:pl-6 space-y-5 min-w-0">
           {selectedCase ? (
             <>
-              <TgFrame className="p-5">
+              <TgFrame className="pt-4">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0 flex-1">
                     <TechnicalLabel tone="silver">
@@ -413,16 +419,16 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
                   </div>
                 </div>
 
-                <div className="mt-4 flex flex-wrap gap-1 border-t border-[#343832] pt-3">
+                <div className="mt-4 flex flex-wrap gap-5 border-t border-b border-[#343832] pt-3">
                   {DETAIL_TABS.map((t) => (
                     <button
                       key={t.id}
                       type="button"
                       onClick={() => setActiveTab(t.id)}
-                      className={`tg-chamfer-btn px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer ${
+                      className={`border-b-2 pb-2.5 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
                         activeTab === t.id
-                          ? 'bg-[#C8D76A] text-[#101110] font-semibold'
-                          : 'text-[#A1A59D] hover:bg-[#20231F] hover:text-[#CFD6D2]'
+                          ? 'border-[#C8D76A] text-[#C8D76A] font-semibold'
+                          : 'border-transparent text-[#A1A59D] hover:text-[#CFD6D2]'
                       }`}
                     >
                       {t.label}
@@ -442,7 +448,7 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
               )}
 
               {activeTab === 'risk' && (
-                <div className="space-y-5 border border-[#343832] bg-[#171916] p-5">
+                <div className="space-y-5 border-b border-[#343832] pb-6">
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="font-display text-sm font-semibold text-[#E8E9E4]">
@@ -476,8 +482,8 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
               )}
 
               {activeTab === 'evidence' && (
-                <div className="border border-[#343832] bg-[#171916]">
-                  <div className="border-b border-[#343832] px-4 py-3 flex items-center justify-between">
+                <div className="border-b border-[#343832] pb-6">
+                  <div className="border-b border-[#343832] pb-3 flex items-center justify-between">
                     <TechnicalLabel>SPLIT EVIDENCE VIEWER ({evidence.length})</TechnicalLabel>
                     {!sandboxMode && activeEvidence && (
                       <button
@@ -495,12 +501,12 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
                   </div>
 
                   {!activeEvidence ? (
-                    <div className="p-8 text-center text-xs text-[#737970]">
+                    <div className="py-8 text-center text-xs text-[#737970]">
                       No evidence items submitted for this investigation.
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#343832]">
-                      <div className="p-4 space-y-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#343832] pt-4">
+                      <div className="pb-4 md:pb-0 md:pr-5 space-y-3">
                         <TechnicalLabel>ORIGINAL EVIDENCE</TechnicalLabel>
                         <div className="text-xs font-semibold text-[#E8E9E4]">
                           {activeEvidence.source_label || 'Submitted Artifact'}
@@ -509,15 +515,15 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
                           {activeEvidence.evidence_type} · {activeEvidence.provenance} ·{' '}
                           {new Date(activeEvidence.created_at).toLocaleString()}
                         </div>
-                        <pre className="overflow-x-auto whitespace-pre-wrap border border-[#343832] bg-[#101110] p-3 font-mono-tabular text-xs text-[#E8E9E4]">
+                        <pre className="overflow-x-auto whitespace-pre-wrap border-l-2 border-[#7896AE] pl-3.5 py-1 font-mono-tabular text-xs text-[#E8E9E4]">
                           {activeEvidence.raw_content || 'Binary artifact stored safely in evidence vault.'}
                         </pre>
                       </div>
 
-                      <div className="p-4 space-y-3">
+                      <div className="pt-4 md:pt-0 md:pl-5 space-y-3">
                         <TechnicalLabel>EXTRACTED SIGNALS &amp; INDICATORS</TechnicalLabel>
                         {activeEvidence.extracted_text && (
-                          <div className="border border-[#343832] bg-[#101110] p-3 text-xs text-[#A1A59D]">
+                          <div className="border-l-2 border-[#CFD6D2] pl-3.5 py-1 text-xs text-[#A1A59D]">
                             {activeEvidence.extracted_text}
                           </div>
                         )}
@@ -554,11 +560,11 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
               )}
 
               {activeTab === 'timeline' && (
-                <div className="space-y-4 border border-[#343832] bg-[#171916] p-5">
+                <div className="space-y-5 border-b border-[#343832] pb-6">
                   <TechnicalLabel>CHRONOLOGICAL CASE TIMELINE</TechnicalLabel>
-                  <ul className="space-y-2.5">
+                  <ul className="divide-y divide-[#343832] border-t border-b border-[#343832]">
                     {timeline.map((ev) => (
-                      <li key={ev.id} className="border border-[#343832] bg-[#101110] p-3.5 text-xs">
+                      <li key={ev.id} className="border-l-2 border-[#7896AE] pl-4 py-3.5 text-xs">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-semibold text-[#E8E9E4]">{ev.title}</span>
                           <span className="font-mono-tabular text-[11px] text-[#737970]">
@@ -571,13 +577,13 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
                   </ul>
 
                   {!sandboxMode && (
-                    <form onSubmit={handleAddNote} className="flex gap-2 pt-2">
+                    <form onSubmit={handleAddNote} className="flex items-end gap-3 pt-2">
                       <input
                         type="text"
                         value={noteInput}
                         onChange={(e) => setNoteInput(e.target.value)}
                         placeholder="Add investigator note..."
-                        className="flex-1 rounded-[3px] border border-[#343832] bg-[#101110] px-3 py-2 text-xs text-[#E8E9E4] focus:border-[#C8D76A] focus:outline-none"
+                        className="tg-underline-input flex-1 py-2 text-xs placeholder:text-[#737970]"
                       />
                       <TgButton type="submit" variant="secondary" size="sm">
                         Save Note
@@ -607,8 +613,8 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
         </section>
 
         {/* RIGHT REGION: Selected Node/Indicator Inspector & Findings Context */}
-        <aside className="xl:col-span-3 space-y-4">
-          <TgFrame className="p-4 space-y-3">
+        <aside className="xl:col-span-3 xl:border-l xl:border-[#343832] xl:pl-6 space-y-6">
+          <TgFrame className="pt-4 space-y-3">
             <TechnicalLabel tone="silver">CONTEXT INSPECTOR</TechnicalLabel>
 
             {selectedGraphItem?.kind === 'edge' ? (
@@ -649,11 +655,11 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
                     Select a node or edge in the Attack Chain graph to inspect provenance.
                   </p>
                 ) : (
-                  <ul className="space-y-2">
+                  <ul className="space-y-2.5">
                     {graph.reconstructed_sequences.map((seq, idx) => (
                       <li
                         key={idx}
-                        className="border border-[#343832] bg-[#101110] p-2.5 font-mono-tabular text-[11px] leading-relaxed text-[#A1A59D]"
+                        className="border-l-2 border-[#C8D76A] pl-3 py-1 font-mono-tabular text-[11px] leading-relaxed text-[#A1A59D]"
                       >
                         {seq.join(' -> ')}
                       </li>
@@ -665,7 +671,7 @@ export function InvestigationWorkspace({ initialCaseId, onOpenSettings }) {
           </TgFrame>
 
           {selectedCase?.risk_summary && (
-            <TgFrame className="p-4 space-y-3 text-xs">
+            <TgFrame className="pt-4 space-y-3 text-xs">
               <TechnicalLabel tone="silver">SIGNALS &amp; ACTIONS</TechnicalLabel>
 
               {(selectedCase.risk_summary.negative_indicators || []).length > 0 && (

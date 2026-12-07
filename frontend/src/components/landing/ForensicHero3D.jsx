@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { useReducedMotion } from 'motion/react';
-import { AsciiSchematic, TgFrame } from '../ui';
+import { AsciiSchematic } from '../ui';
 
 const MODE_TELEMETRY = {
   chrome: {
@@ -12,10 +12,46 @@ const MODE_TELEMETRY = {
   },
   particles: {
     code: 'OBJ_02 / INDICATORS.CLOUD',
-    provenance: 'INFERRED CLUSTERING · 1,600 SIGNALS',
+    provenance: 'INFERRED CLUSTERING · 1,650 SIGNALS',
     readout: 'DISPERSED INDICATOR VECTORS · POINTER REACTIVE · REAL-TIME FIELD',
   },
 };
+
+const HERO_BG_VERTEX = `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.9999, 1.0);
+  }
+`;
+
+const HERO_BG_FRAGMENT = `
+  uniform float uTime;
+  uniform vec2 uResolution;
+  varying vec2 vUv;
+
+  void main() {
+    vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
+    vec2 p = (vUv - 0.5) * aspect;
+    float rad = length(p);
+
+    vec3 colOuter = vec3(0.0627, 0.0667, 0.0627); // #101110
+    vec3 colMid   = vec3(0.0902, 0.0980, 0.0863); // #171916
+    vec3 colCore  = vec3(0.1370, 0.1510, 0.1310); // studio lit #20231F
+
+    vec3 bg = mix(colCore, colMid, smoothstep(0.08, 0.52, rad));
+    bg = mix(bg, colOuter, smoothstep(0.45, 0.95, rad));
+
+    float topo = sin(p.x * 5.0 + uTime * 0.05) * cos(p.y * 4.2 - uTime * 0.04);
+    float isoline = 1.0 - smoothstep(0.0, 0.04, abs(fract(topo * 3.8) - 0.5));
+    bg = mix(bg, vec3(0.204, 0.220, 0.196), isoline * 0.45);
+
+    float ring = 1.0 - smoothstep(0.0, 0.003, abs(rad - 0.34));
+    bg = mix(bg, vec3(0.471, 0.588, 0.682), ring * 0.30);
+
+    gl_FragColor = vec4(bg, 1.0);
+  }
+`;
 
 function detectSoftwareGl(gl) {
   try {
@@ -65,7 +101,7 @@ export function ForensicHero3D({ className = '' }) {
 
       renderer = new THREE.WebGLRenderer({
         antialias: true,
-        alpha: true,
+        alpha: false,
         powerPreference: 'high-performance',
       });
 
@@ -77,7 +113,7 @@ export function ForensicHero3D({ className = '' }) {
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.15;
-      renderer.setClearColor(0x101110, 0);
+      renderer.setClearColor(0x171916, 1);
 
       renderer.domElement.style.width = '100%';
       renderer.domElement.style.height = '100%';
@@ -89,14 +125,32 @@ export function ForensicHero3D({ className = '' }) {
       camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
       camera.position.set(0, 0.15, 6.2);
 
-      // Studio environment reflections for Titanium Silver chrome
+      // Opaque Cyber-Topography Studio Backdrop inside WebGL
+      const bgUniforms = {
+        uTime: { value: 0 },
+        uResolution: { value: new THREE.Vector2(width, height) },
+      };
+      const bgGeo = register(new THREE.PlaneGeometry(2, 2));
+      const bgMat = register(
+        new THREE.ShaderMaterial({
+          uniforms: bgUniforms,
+          vertexShader: HERO_BG_VERTEX,
+          fragmentShader: HERO_BG_FRAGMENT,
+          depthWrite: false,
+          depthTest: false,
+        })
+      );
+      const bgMesh = new THREE.Mesh(bgGeo, bgMat);
+      bgMesh.frustumCulled = false;
+      bgMesh.renderOrder = -10;
+      scene.add(bgMesh);
+
       pmremGenerator = new THREE.PMREMGenerator(renderer);
       pmremGenerator.compileEquirectangularShader();
       roomEnv = new RoomEnvironment();
       envTarget = pmremGenerator.fromScene(roomEnv, 0.04);
       scene.environment = envTarget.texture;
 
-      // Key, Fill, and Forensic Citron Rim Lighting
       const keyLight = new THREE.DirectionalLight(0xcfd6d2, 2.2);
       keyLight.position.set(4, 5, 5);
       scene.add(keyLight);
@@ -109,11 +163,9 @@ export function ForensicHero3D({ className = '' }) {
       infoFill.position.set(-4, 3, 4);
       scene.add(infoFill);
 
-      // Root group for pointer/drag interaction
       const rootGroup = new THREE.Group();
       scene.add(rootGroup);
 
-      // 1) Multi-part Procedural Chrome Attack-Chain Artifact
       const chromeGroup = new THREE.Group();
       rootGroup.add(chromeGroup);
 
@@ -139,46 +191,38 @@ export function ForensicHero3D({ className = '' }) {
         new THREE.MeshBasicMaterial({
           color: 0x737970,
           wireframe: true,
-          transparent: true,
-          opacity: 0.28,
         })
       );
 
-      // Part 1: Interlocked sculptural chrome knot (correlating chain)
       const knotGeo = register(new THREE.TorusKnotGeometry(1.05, 0.24, isSoftwareGl ? 72 : 136, 20, 2, 3));
       const knotMesh = new THREE.Mesh(knotGeo, titaniumMat);
       chromeGroup.add(knotMesh);
 
-      // Part 2: Outer precision calibration gimbal ring
       const outerRingGeo = register(new THREE.TorusGeometry(1.88, 0.022, 16, isSoftwareGl ? 64 : 112));
       const outerRingMesh = new THREE.Mesh(outerRingGeo, titaniumMat);
       outerRingMesh.rotation.x = Math.PI * 0.34;
       outerRingMesh.rotation.y = Math.PI * 0.16;
       chromeGroup.add(outerRingMesh);
 
-      // Part 3: Secondary cross-axis telemetry ring
       const innerRingGeo = register(new THREE.TorusGeometry(1.58, 0.018, 12, isSoftwareGl ? 56 : 96));
       const innerRingMesh = new THREE.Mesh(innerRingGeo, graphiteMat);
       innerRingMesh.rotation.x = -Math.PI * 0.28;
       innerRingMesh.rotation.z = Math.PI * 0.25;
       chromeGroup.add(innerRingMesh);
 
-      // Part 4: Faceted icosahedron telemetry cage
       const cageGeo = register(new THREE.IcosahedronGeometry(1.75, 1));
       const cageMesh = new THREE.Mesh(cageGeo, wireframeCageMat);
       chromeGroup.add(cageMesh);
 
-      // Part 5: Vertical forensic spindle axis
       const spindleGeo = register(new THREE.CylinderGeometry(0.018, 0.018, 3.8, 12));
       const spindleMesh = new THREE.Mesh(spindleGeo, graphiteMat);
       chromeGroup.add(spindleMesh);
 
-      // Parts 6-9: Four color-coded forensic indicator satellites (Lure, Domain, Payload, Chain)
       const satelliteSpecs = [
-        { color: 0xc8d76a, pos: [1.88, 0.18, 0.0], size: 0.1 }, // Citron Chain Verdict
-        { color: 0xd85d55, pos: [-1.52, -0.78, 0.72], size: 0.085 }, // Crimson Payment Payload
-        { color: 0xd4a05c, pos: [0.45, 1.56, -0.68], size: 0.085 }, // Amber Domain Hop
-        { color: 0x7896ae, pos: [-0.95, 0.98, 1.18], size: 0.08 }, // Info Initial Contact
+        { color: 0xc8d76a, pos: [1.88, 0.18, 0.0], size: 0.1 },
+        { color: 0xd85d55, pos: [-1.52, -0.78, 0.72], size: 0.085 },
+        { color: 0xd4a05c, pos: [0.45, 1.56, -0.68], size: 0.085 },
+        { color: 0x7896ae, pos: [-0.95, 0.98, 1.18], size: 0.08 },
       ];
       const satGeo = register(new THREE.OctahedronGeometry(1, 0));
       const satellites = satelliteSpecs.map((spec) => {
@@ -198,7 +242,6 @@ export function ForensicHero3D({ className = '' }) {
         return mesh;
       });
 
-      // 2) GPU Particle Indicator Field
       const particleCount = isSoftwareGl ? 680 : 1650;
       const positions = new Float32Array(particleCount * 3);
       const basePositions = new Float32Array(particleCount * 3);
@@ -250,17 +293,13 @@ export function ForensicHero3D({ className = '' }) {
         new THREE.PointsMaterial({
           size: isSoftwareGl ? 0.045 : 0.032,
           vertexColors: true,
-          transparent: true,
-          opacity: 0.72,
           sizeAttenuation: true,
-          depthWrite: false,
         })
       );
 
       const particleCloud = new THREE.Points(particleGeo, particleMat);
       rootGroup.add(particleCloud);
 
-      // Interaction state (pointer parallax + drag orbit)
       let targetRotX = 0.14;
       let targetRotY = -0.35;
       let isDragging = false;
@@ -307,11 +346,11 @@ export function ForensicHero3D({ className = '' }) {
         const h = Math.max(entry.contentRect.height, 280);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
+        bgUniforms.uResolution.value.set(w, h);
         renderer.setSize(w, h, false);
       });
       resizeObserver.observe(mountEl);
 
-      // Render one immediate clean pose (static for reduced motion)
       const renderStaticPose = () => {
         rootGroup.rotation.set(0.18, -0.4, 0);
         chromeGroup.visible = true;
@@ -353,10 +392,11 @@ export function ForensicHero3D({ className = '' }) {
 
         timer.update(now);
         const elapsed = timer.getElapsed();
+        bgUniforms.uTime.value = elapsed;
+
         const isChromeMode = modeRef.current === 'chrome';
         blendChrome += ((isChromeMode ? 1 : 0) - blendChrome) * 0.08;
 
-        // Smooth angular rotation + pointer parallax + scroll offset
         const scrollDrift = Math.min(window.scrollY * 0.0008, 0.65);
         if (!isDragging) {
           targetRotY += 0.0022;
@@ -365,7 +405,6 @@ export function ForensicHero3D({ className = '' }) {
         rootGroup.rotation.x +=
           (targetRotX + pointerParallaxY + scrollDrift * 0.3 - rootGroup.rotation.x) * 0.06;
 
-        // Chrome sculptural scale & satellite micro-orbit
         const chromeScale = 0.42 + blendChrome * 0.58;
         chromeGroup.scale.setScalar(chromeScale);
         knotMesh.visible = blendChrome > 0.25;
@@ -378,11 +417,9 @@ export function ForensicHero3D({ className = '' }) {
           sat.rotation.x = elapsed * 0.6;
         });
 
-        // Expand/contract particle field based on active mode
         const cloudScale = 1.0 + (1 - blendChrome) * 0.22;
         particleCloud.scale.setScalar(cloudScale);
         particleCloud.rotation.y = -elapsed * 0.08;
-        particleMat.opacity = 0.44 + (1 - blendChrome) * 0.48;
 
         const posAttr = particleGeo.attributes.position;
         const arr = posAttr.array;
@@ -424,26 +461,22 @@ export function ForensicHero3D({ className = '' }) {
   const activeTelemetry = MODE_TELEMETRY[viewMode];
 
   return (
-    <TgFrame tone="default" className={`p-4 sm:p-5 ${className}`}>
-      {/* Top Viewport Mode Switcher (OBJ_01 / CHAIN.CHROME vs PARTICLES) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#343832] pb-3">
+    <div className={`space-y-3 ${className}`}>
+      {/* Unboxed Hairline Mode Switcher */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#343832] pb-2.5">
         <div className="font-mono-tabular text-[11px] tracking-[0.06em] text-[#CFD6D2]">
           {activeTelemetry.code}
         </div>
-        <div
-          className="flex gap-1 border border-[#343832] bg-[#101110] p-0.5"
-          role="tablist"
-          aria-label="3D visualization mode"
-        >
+        <div className="flex gap-4 font-mono-tabular text-[11px]" role="tablist" aria-label="3D visualization mode">
           <button
             type="button"
             role="tab"
             aria-selected={viewMode === 'chrome'}
             onClick={() => setViewMode('chrome')}
-            className={`px-2.5 py-1 font-mono-tabular text-[10px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
+            className={`pb-0.5 border-b-2 transition-colors cursor-pointer ${
               viewMode === 'chrome'
-                ? 'bg-[#CFD6D2] text-[#101110] font-semibold'
-                : 'text-[#A1A59D] hover:text-[#E8E9E4]'
+                ? 'border-[#CFD6D2] text-[#CFD6D2] font-semibold'
+                : 'border-transparent text-[#737970] hover:text-[#E8E9E4]'
             }`}
           >
             CHROME ARTIFACT
@@ -453,10 +486,10 @@ export function ForensicHero3D({ className = '' }) {
             role="tab"
             aria-selected={viewMode === 'particles'}
             onClick={() => setViewMode('particles')}
-            className={`px-2.5 py-1 font-mono-tabular text-[10px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
+            className={`pb-0.5 border-b-2 transition-colors cursor-pointer ${
               viewMode === 'particles'
-                ? 'bg-[#C8D76A] text-[#101110] font-semibold'
-                : 'text-[#A1A59D] hover:text-[#E8E9E4]'
+                ? 'border-[#C8D76A] text-[#C8D76A] font-semibold'
+                : 'border-transparent text-[#737970] hover:text-[#E8E9E4]'
             }`}
           >
             PARTICLES
@@ -464,8 +497,8 @@ export function ForensicHero3D({ className = '' }) {
         </div>
       </div>
 
-      {/* Isolated 3D WebGL Canvas Stage (No glass blur layers overlapping WebGL) */}
-      <div className="relative mt-3 h-[340px] sm:h-[400px] border border-[#343832] bg-[#101110] tg-grid-bg overflow-hidden">
+      {/* Opaque WebGL Canvas Stage (Hairline top/bottom rules only, zero enclosed box) */}
+      <div className="relative h-[340px] sm:h-[400px] border-t border-b border-[#343832] overflow-hidden">
         {webglFailed ? (
           <div className="flex h-full items-center justify-center p-4">
             <AsciiSchematic
@@ -485,17 +518,16 @@ export function ForensicHero3D({ className = '' }) {
           />
         )}
 
-        {/* Lightweight Non-Occluding Corner Telemetry Coordinates */}
         <div className="pointer-events-none absolute top-3 left-3 font-mono-tabular text-[10px] text-[#737970]">
           AX: 40° · PMREM STUDIO · {prefersReduced ? 'STATIC POSE' : '60FPS'}
         </div>
-        <div className="pointer-events-none absolute bottom-3 right-3 font-mono-tabular text-[10px] text-[#CFD6D2]/80">
+        <div className="pointer-events-none absolute bottom-3 right-3 font-mono-tabular text-[10px] text-[#CFD6D2]">
           DRAG TO INSPECT CHAIN GEOMETRY
         </div>
       </div>
 
-      {/* ASCII Telemetry Readout Footer */}
-      <div className="mt-3 border border-[#343832] bg-[#101110] p-3.5 space-y-2">
+      {/* Open Unboxed ASCII Telemetry */}
+      <div className="space-y-1.5 pt-1">
         <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[11px]">
           <span className="text-[#C8D76A]">{activeTelemetry.provenance}</span>
           <span className="text-[#737970]">TRUSTGAP ENGINE</span>
@@ -506,6 +538,6 @@ export function ForensicHero3D({ className = '' }) {
 └──────────────────────────────────────────────────────────────────────┘`}
         </pre>
       </div>
-    </TgFrame>
+    </div>
   );
 }

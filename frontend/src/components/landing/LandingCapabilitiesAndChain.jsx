@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { AsciiSchematic, TechnicalLabel, TgButton, TgFrame } from '../ui';
+import { CyberTopographyBackdrop } from '../CyberTopographyBackdrop';
+import { AsciiSchematic, TechnicalLabel, TgButton } from '../ui';
 
 const HOW_IT_WORKS_STAGES = [
   {
@@ -8,12 +9,9 @@ const HOW_IT_WORKS_STAGES = [
     title: 'COLLECT',
     summary: 'Submit suspicious messages, screenshots, emails, URLs or QR codes.',
     visual: (
-      <div className="grid grid-cols-3 gap-2 font-mono-tabular text-[11px] text-[#A1A59D]">
+      <div className="grid grid-cols-3 divide-x divide-y divide-[#343832] border-t border-b border-[#343832] font-mono-tabular text-[11px] text-[#CFD6D2]">
         {['URL', 'EML', 'SMS', 'PNG', 'PDF', 'QR'].map((fmt) => (
-          <div
-            key={fmt}
-            className="border border-[#343832] bg-[#101110] px-2.5 py-2 text-center text-[#CFD6D2]"
-          >
+          <div key={fmt} className="px-2.5 py-2.5 text-center">
             {fmt}
           </div>
         ))}
@@ -26,15 +24,15 @@ const HOW_IT_WORKS_STAGES = [
     summary: 'Extract indicators and analyse technical and behavioural signals.',
     visual: (
       <div className="space-y-1.5 font-mono-tabular text-[11px]">
-        <div className="flex justify-between border-b border-[#343832] pb-1">
+        <div className="flex justify-between border-b border-[#343832] pb-1.5">
           <span className="text-[#737970]">SSRF + REDIRECT TRACE</span>
           <span className="text-[#C8D76A]">2 HOPS</span>
         </div>
-        <div className="flex justify-between border-b border-[#343832] pb-1">
+        <div className="flex justify-between border-b border-[#343832] pb-1.5">
           <span className="text-[#737970]">RDAP REGISTRATION</span>
           <span className="text-[#D4A05C]">9 DAYS</span>
         </div>
-        <div className="flex justify-between">
+        <div className="flex justify-between pt-0.5">
           <span className="text-[#737970]">RULE ENGINE</span>
           <span className="text-[#D85D55]">OTP + FEE</span>
         </div>
@@ -46,7 +44,7 @@ const HOW_IT_WORKS_STAGES = [
     title: 'CORRELATE',
     summary: 'Connect related evidence and reconstruct potential attack sequences.',
     visual: (
-      <pre className="tg-ascii-surface text-[11px] text-[#CFD6D2]">
+      <pre className="tg-ascii-surface overflow-x-auto text-[11px] text-[#CFD6D2]">
 {`┌────────┐  VERIFIED   ┌────────┐  INFERRED   ┌────────┐
 │  MSG   │────────────▶│ DOMAIN │┈ ┈ ┈ ┈ ┈ ┈▶│  UPI   │
 └────────┘             └────────┘             └────────┘`}
@@ -63,7 +61,7 @@ const HOW_IT_WORKS_STAGES = [
           <span>RISK 76.4</span>
           <span className="text-[#C8D76A]">CONFIDENCE 86%</span>
         </div>
-        <div className="h-1.5 w-full bg-[#101110] border border-[#343832]">
+        <div className="h-1.5 w-full bg-[#20231F]">
           <div className="h-full w-3/4 bg-[#D4A05C]" />
         </div>
         <div className="text-[#CFD6D2]">EXPORT: PDF · JSON · PROVENANCE</div>
@@ -149,7 +147,7 @@ const CHAIN_NODES = [
 
 export function HowItWorksSection() {
   return (
-    <section className="border-b border-[#343832] bg-[#171916] py-20 lg:py-28">
+    <section className="relative border-b border-[#343832] tg-studio-alt py-20 lg:py-28">
       <div className="mx-auto max-w-[1360px] px-5 lg:px-8">
         <TechnicalLabel tone="silver">04 · METHODOLOGY</TechnicalLabel>
         <h2 className="mt-3 font-display text-3xl font-semibold text-[#E8E9E4] sm:text-4xl">
@@ -169,12 +167,13 @@ export function HowItWorksSection() {
                 <div className="font-mono-tabular text-xs text-[#C8D76A]">{stage.title}</div>
                 <p className="mt-2 text-base text-[#E8E9E4]">{stage.summary}</p>
               </div>
-              <TgFrame
-                tone="dark"
-                className={`p-4 ${idx % 2 === 0 ? 'lg:col-span-5' : 'lg:col-span-6 lg:order-2'}`}
+              <div
+                className={`border-l-2 border-[#343832] pl-5 ${
+                  idx % 2 === 0 ? 'lg:col-span-5' : 'lg:col-span-6 lg:order-2'
+                }`}
               >
                 {stage.visual}
-              </TgFrame>
+              </div>
             </div>
           ))}
         </div>
@@ -185,29 +184,31 @@ export function HowItWorksSection() {
 
 export function CapabilitiesGridSection() {
   return (
-    <section className="border-b border-[#343832] bg-[#101110] py-20 lg:py-28">
-      <div className="mx-auto max-w-[1360px] px-5 lg:px-8">
-        <div className="max-w-3xl">
+    <section className="relative border-b border-[#343832] overflow-hidden py-20 lg:py-28">
+      <CyberTopographyBackdrop variant="studio" />
+
+      <div className="relative z-10 mx-auto max-w-[1360px] px-5 lg:px-8 space-y-12">
+        <div className="max-w-3xl border-b border-[#343832] pb-8">
           <TechnicalLabel tone="silver">05 · PLATFORM CAPABILITIES</TechnicalLabel>
           <h2 className="mt-3 font-display text-3xl font-semibold text-[#E8E9E4] sm:text-4xl lg:text-[42px] [text-wrap:balance]">
             An investigation, not another warning.
           </h2>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-12">
-          {/* Marquee Block 1 with ASCII SSRF Pinning Diagram */}
-          <TgFrame interactive className="md:col-span-7 p-6">
+        {/* Row 1: Two Open Hairline Columns */}
+        <div className="grid grid-cols-1 gap-10 border-b border-[#343832] pb-12 md:grid-cols-12">
+          <div className="md:col-span-7 space-y-4">
             <div className="font-mono-tabular text-xs text-[#C8D76A]">URL INTELLIGENCE</div>
-            <h3 className="mt-2 font-display text-xl font-medium text-[#E8E9E4]">
+            <h3 className="font-display text-xl font-medium text-[#E8E9E4]">
               SSRF-hardened inspection across DNS, RDAP, TLS, and redirects
             </h3>
-            <p className="mt-2 text-sm text-[#A1A59D]">
+            <p className="text-sm text-[#A1A59D]">
               Validates schemes, pins public IP resolutions against DNS rebinding, traces hops
               without executing scripts, and checks Safe Browsing, VirusTotal, and URLhaus with
               honest availability provenance.
             </p>
             <AsciiSchematic
-              className="mt-5"
+              className="mt-4"
               caption="SSRF GUARD · IP-PINNED FETCH"
               lines={[
                 { text: '┌─ URL PARSER ──▶ DNS RESOLVER ──▶ RFC1918/LOOPBACK DENYLIST ─┐', toneClass: 'text-[#CFD6D2]' },
@@ -215,20 +216,19 @@ export function CapabilitiesGridSection() {
                 { text: '└─▶ REDIRECT TRACE (NO JS EXEC) ──▶ X.509 + RDAP METADATA ──────┘', toneClass: 'text-[#A1A59D]' },
               ]}
             />
-          </TgFrame>
+          </div>
 
-          {/* Block 2 */}
-          <TgFrame interactive className="md:col-span-5 p-6">
+          <div className="md:col-span-5 md:border-l md:border-[#343832] md:pl-8 space-y-4">
             <div className="font-mono-tabular text-xs text-[#D4A05C]">MESSAGE INVESTIGATION</div>
-            <h3 className="mt-2 font-display text-xl font-medium text-[#E8E9E4]">
+            <h3 className="font-display text-xl font-medium text-[#E8E9E4]">
               Rule-first behavioral detection
             </h3>
-            <p className="mt-2 text-sm text-[#A1A59D]">
+            <p className="text-sm text-[#A1A59D]">
               Flags urgency, fear threats, OTP requests, and advance-fee demands with prompt-isolated
               semantic context.
             </p>
             <AsciiSchematic
-              className="mt-5"
+              className="mt-4"
               caption="RULE ENGINE MATCH"
               lines={[
                 { text: '┌── TOKEN SCANNER ──────────────────────┐', toneClass: 'text-[#CFD6D2]' },
@@ -236,72 +236,73 @@ export function CapabilitiesGridSection() {
                 { text: '└─▶ [otp_solicitation + urgency_24h] ───┘', toneClass: 'text-[#D4A05C]' },
               ]}
             />
-          </TgFrame>
+          </div>
+        </div>
 
-          {/* Block 3 */}
-          <TgFrame interactive className="md:col-span-4 p-6">
+        {/* Row 2: Three Divided Hairline Columns */}
+        <div className="grid grid-cols-1 divide-y md:divide-y-0 md:divide-x divide-[#343832] border-b border-[#343832] md:grid-cols-3">
+          <div className="py-6 md:py-0 md:pb-8 md:pr-8 space-y-2">
             <div className="font-mono-tabular text-xs text-[#7896AE]">EMAIL ANALYSIS</div>
-            <h3 className="mt-2 font-display text-lg font-medium text-[#E8E9E4]">
+            <h3 className="font-display text-lg font-medium text-[#E8E9E4]">
               EML &amp; header authentication
             </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#A1A59D]">
+            <p className="text-xs leading-relaxed text-[#A1A59D]">
               Compares From, Reply-To, Return-Path, and SPF/DKIM/DMARC header anomalies.
             </p>
-          </TgFrame>
+          </div>
 
-          {/* Block 4 */}
-          <TgFrame interactive className="md:col-span-4 p-6">
+          <div className="py-6 md:py-0 md:pb-8 md:px-8 space-y-2">
             <div className="font-mono-tabular text-xs text-[#D85D55]">QR CODE SECURITY</div>
-            <h3 className="mt-2 font-display text-lg font-medium text-[#E8E9E4]">
+            <h3 className="font-display text-lg font-medium text-[#E8E9E4]">
               Matrix decode &amp; payment URI check
             </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#A1A59D]">
+            <p className="text-xs leading-relaxed text-[#A1A59D]">
               Decodes QR screenshots in Rust, surfaces UPI/crypto payment URIs, and inspects
               embedded URLs safely.
             </p>
-          </TgFrame>
+          </div>
 
-          {/* Block 5 */}
-          <TgFrame interactive className="md:col-span-4 p-6">
+          <div className="py-6 md:py-0 md:pb-8 md:pl-8 space-y-2">
             <div className="font-mono-tabular text-xs text-[#CFD6D2]">IMPERSONATION DETECTION</div>
-            <h3 className="mt-2 font-display text-lg font-medium text-[#E8E9E4]">
+            <h3 className="font-display text-lg font-medium text-[#E8E9E4]">
               Punycode &amp; lookalike signals
             </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#A1A59D]">
+            <p className="text-xs leading-relaxed text-[#A1A59D]">
               Surfaces IDN homographs, nested brand subdomains, and mismatched corporate identities.
             </p>
-          </TgFrame>
+          </div>
+        </div>
 
-          {/* Large Marquee Block 6 */}
-          <TgFrame interactive className="md:col-span-6 p-6">
+        {/* Row 3: Correlation & Scoring Open Split */}
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
+          <div className="space-y-2 border-l-2 border-[#C8D76A] pl-5">
             <div className="font-mono-tabular text-xs text-[#C8D76A]">
               EVIDENCE CORRELATION &amp; ATTACK CHAIN RECONSTRUCTION
             </div>
-            <h3 className="mt-2 font-display text-xl font-medium text-[#E8E9E4]">
+            <h3 className="font-display text-xl font-medium text-[#E8E9E4]">
               PostgreSQL-backed indicator graph across heterogeneous submissions
             </h3>
-            <p className="mt-2 text-sm text-[#A1A59D]">
+            <p className="text-sm text-[#A1A59D]">
               Normalizes URLs, domains, phones, emails, hashes, and payment URIs into typed edges (
               <span className="font-mono-tabular text-[#CFD6D2]">CONTAINS_LINK</span>,{' '}
               <span className="font-mono-tabular text-[#CFD6D2]">IMPERSONATES</span>,{' '}
               <span className="font-mono-tabular text-[#CFD6D2]">REQUESTS_PAYMENT</span>) while
               distinguishing confirmed extractions from inferred links.
             </p>
-          </TgFrame>
+          </div>
 
-          {/* Large Marquee Block 7 */}
-          <TgFrame interactive className="md:col-span-6 p-6">
+          <div className="space-y-2 border-l-2 border-[#7896AE] pl-5">
             <div className="font-mono-tabular text-xs text-[#7896AE]">
               EXPLAINABLE RISK ASSESSMENT
             </div>
-            <h3 className="mt-2 font-display text-xl font-medium text-[#E8E9E4]">
+            <h3 className="font-display text-xl font-medium text-[#E8E9E4]">
               Separate Risk Severity from Analytical Confidence
             </h3>
-            <p className="mt-2 text-sm text-[#A1A59D]">
+            <p className="text-sm text-[#A1A59D]">
               Evaluates six transparent scoring dimensions and surfaces missing checks explicitly so
               investigators never confuse an unavailable provider with a safe target.
             </p>
-          </TgFrame>
+          </div>
         </div>
       </div>
     </section>
@@ -315,10 +316,10 @@ export function SignatureChainSection() {
   return (
     <section
       id="intelligence-chain"
-      className="border-b border-[#343832] bg-[#171916] py-20 lg:py-28"
+      className="relative border-b border-[#343832] tg-studio-alt py-20 lg:py-28"
     >
       <div className="mx-auto max-w-[1360px] px-5 lg:px-8">
-        <div className="max-w-3xl">
+        <div className="max-w-3xl border-b border-[#343832] pb-8">
           <TechnicalLabel tone="silver">06 · ATTACK CHAIN RECONSTRUCTION</TechnicalLabel>
           <h2 className="mt-3 font-display text-3xl font-semibold text-[#E8E9E4] sm:text-4xl lg:text-[42px]">
             See the connections others miss.
@@ -329,8 +330,8 @@ export function SignatureChainSection() {
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <TgFrame tone="dark" className="lg:col-span-8 p-4 overflow-x-auto">
+        <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-8 overflow-x-auto border-t border-b border-[#343832] bg-[#171916] py-3">
             <svg
               viewBox="0 0 840 280"
               className="w-full min-w-[640px] h-auto"
@@ -362,7 +363,7 @@ export function SignatureChainSection() {
                   strokeDasharray={edge.dashed ? '5 4' : undefined}
                   markerEnd="url(#sig-arrow)"
                   initial={prefersReduced ? false : { pathLength: 0, opacity: 0.3 }}
-                  whileInView={{ pathLength: 1, opacity: 0.9 }}
+                  whileInView={{ pathLength: 1, opacity: 1 }}
                   viewport={{ once: true, amount: 0.4 }}
                   transition={{ duration: 0.5, delay: idx * 0.08 }}
                 />
@@ -389,7 +390,7 @@ export function SignatureChainSection() {
                       width="165"
                       height="54"
                       rx="2"
-                      fill={selected ? '#20231F' : '#171916'}
+                      fill={selected ? '#20231F' : '#101110'}
                       stroke={selected ? '#CFD6D2' : node.color}
                       strokeWidth={selected ? 2 : 1.1}
                     />
@@ -416,10 +417,10 @@ export function SignatureChainSection() {
                 );
               })}
             </svg>
-          </TgFrame>
+          </div>
 
-          {/* Adjacent Annotation Panel */}
-          <TgFrame tone="dark" className="lg:col-span-4 p-6 flex flex-col justify-between">
+          {/* Adjacent Unboxed Annotation Column */}
+          <div className="lg:col-span-4 lg:border-l lg:border-[#343832] lg:pl-8 flex flex-col justify-between space-y-6">
             <div>
               <div className="font-mono-tabular text-xs" style={{ color: activeNode.color }}>
                 {activeNode.type}
@@ -433,10 +434,10 @@ export function SignatureChainSection() {
               <p className="mt-4 text-sm leading-relaxed text-[#A1A59D]">{activeNode.detail}</p>
             </div>
 
-            <div className="mt-6 border-t border-[#343832] pt-4 font-mono-tabular text-[11px] text-[#737970]">
+            <div className="border-t border-[#343832] pt-4 font-mono-tabular text-[11px] text-[#737970]">
               NOTE: INFERRED ASSOCIATIONS REQUIRE CORROBORATING EVIDENCE BEFORE ATTRIBUTION.
             </div>
-          </TgFrame>
+          </div>
         </div>
       </div>
     </section>
@@ -446,8 +447,10 @@ export function SignatureChainSection() {
 export function SecurityAndCtaSection({ onLaunchApp }) {
   return (
     <>
-      <section className="border-b border-[#343832] bg-[#101110] py-20 lg:py-28">
-        <div className="mx-auto max-w-[1360px] px-5 lg:px-8">
+      <section className="relative border-b border-[#343832] overflow-hidden py-20 lg:py-28">
+        <CyberTopographyBackdrop variant="studio" />
+
+        <div className="relative z-10 mx-auto max-w-[1360px] px-5 lg:px-8">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <TechnicalLabel tone="silver">07 · SECURITY AND TRANSPARENCY</TechnicalLabel>
@@ -461,7 +464,7 @@ export function SecurityAndCtaSection({ onLaunchApp }) {
               </p>
             </div>
 
-            <div className="lg:col-span-7 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="lg:col-span-7 grid grid-cols-1 divide-y sm:grid-cols-2 sm:gap-x-8 border-t border-[#343832]">
               {[
                 {
                   title: 'Evidence Provenance',
@@ -488,21 +491,21 @@ export function SecurityAndCtaSection({ onLaunchApp }) {
                   body: 'Chronological timelines and audit logs preserve how conclusions were reached.',
                 },
               ].map((item) => (
-                <TgFrame key={item.title} interactive className="p-4">
+                <div key={item.title} className="py-5 border-l-2 border-l-transparent hover:border-l-[#C8D76A] pl-3 transition-colors">
                   <h3 className="font-display text-sm font-semibold text-[#CFD6D2]">
                     {item.title}
                   </h3>
                   <p className="mt-1.5 text-xs leading-relaxed text-[#A1A59D]">{item.body}</p>
-                </TgFrame>
+                </div>
               ))}
             </div>
           </div>
         </div>
       </section>
 
-      <section className="bg-[#171916] py-20 lg:py-28">
+      <section className="tg-studio-alt py-20 lg:py-28">
         <div className="mx-auto max-w-[1360px] px-5 lg:px-8">
-          <TgFrame tone="dark" className="px-6 py-14 sm:px-12 lg:flex lg:items-center lg:justify-between lg:gap-12">
+          <div className="border-t border-b border-[#343832] py-14 lg:flex lg:items-center lg:justify-between lg:gap-12">
             <div className="max-w-2xl">
               <TechnicalLabel tone="silver">08 · BEGIN INVESTIGATION</TechnicalLabel>
               <h2 className="mt-3 font-display text-3xl font-semibold text-[#E8E9E4] sm:text-4xl [text-wrap:balance]">
@@ -517,7 +520,7 @@ export function SecurityAndCtaSection({ onLaunchApp }) {
                 Launch TRUSTGAP
               </TgButton>
             </div>
-          </TgFrame>
+          </div>
         </div>
       </section>
 

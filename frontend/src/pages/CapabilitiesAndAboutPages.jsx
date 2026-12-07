@@ -1,4 +1,5 @@
-import { AsciiSchematic, TechnicalLabel, TgButton, TgFrame } from '../components/ui';
+import { CyberTopographyBackdrop } from '../components/CyberTopographyBackdrop';
+import { AsciiSchematic, TechnicalLabel, TgButton } from '../components/ui';
 import {
   CapabilitiesGridSection,
   SignatureChainSection,
@@ -6,9 +7,11 @@ import {
 
 export function CapabilitiesPage({ onLaunchApp, onOpenBrief }) {
   return (
-    <main className="bg-[#101110] text-[#E8E9E4]">
-      <section className="border-b border-[#343832] bg-[#171916] py-16 lg:py-24">
-        <div className="mx-auto max-w-[1360px] px-5 lg:px-8 flex flex-wrap items-end justify-between gap-6">
+    <main className="text-[#E8E9E4]">
+      <section className="relative border-b border-[#343832] overflow-hidden py-16 lg:py-24">
+        <CyberTopographyBackdrop variant="studio" />
+
+        <div className="relative z-10 mx-auto max-w-[1360px] px-5 lg:px-8 flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-3xl">
             <TechnicalLabel tone="silver">FORENSIC ENGINE CAPABILITIES · RUST CORE</TechnicalLabel>
             <h1 className="mt-3 font-display text-4xl font-bold text-[#E8E9E4] sm:text-5xl [text-wrap:balance]">
@@ -33,9 +36,11 @@ export function CapabilitiesPage({ onLaunchApp, onOpenBrief }) {
       <CapabilitiesGridSection />
       <SignatureChainSection />
 
-      <section className="bg-[#101110] py-16 lg:py-20">
-        <div className="mx-auto max-w-[1360px] px-5 lg:px-8">
-          <TgFrame tone="elevated" className="p-8 flex flex-wrap items-center justify-between gap-6">
+      <section className="relative overflow-hidden py-16 lg:py-24">
+        <CyberTopographyBackdrop variant="studio" />
+
+        <div className="relative z-10 mx-auto max-w-[1360px] px-5 lg:px-8">
+          <div className="border-t border-b border-[#343832] py-10 flex flex-wrap items-center justify-between gap-6">
             <div className="max-w-2xl">
               <TechnicalLabel tone="citron">STANDALONE EMBED STUDIO</TechnicalLabel>
               <h2 className="mt-2 font-display text-2xl font-bold text-[#E8E9E4]">
@@ -49,7 +54,7 @@ export function CapabilitiesPage({ onLaunchApp, onOpenBrief }) {
             <TgButton variant="primary" glyph="->" onClick={() => onLaunchApp('embed')}>
               Open Embed Studio
             </TgButton>
-          </TgFrame>
+          </div>
         </div>
       </section>
     </main>
@@ -85,9 +90,11 @@ const ARCHITECTURE_PILLARS = [
 
 export function AboutArchitecturePage({ onLaunchApp, onNavigateDocs }) {
   return (
-    <main className="bg-[#101110] text-[#E8E9E4]">
-      <section className="border-b border-[#343832] bg-[#101110] py-16 lg:py-24">
-        <div className="mx-auto max-w-[1360px] px-5 lg:px-8 space-y-10">
+    <main className="text-[#E8E9E4]">
+      <section className="relative border-b border-[#343832] overflow-hidden py-16 lg:py-24">
+        <CyberTopographyBackdrop variant="studio" />
+
+        <div className="relative z-10 mx-auto max-w-[1360px] px-5 lg:px-8 space-y-10">
           <div className="max-w-3xl">
             <TechnicalLabel tone="silver">ENGINEERING MONOGRAPH · SECURITY BY DESIGN</TechnicalLabel>
             <h1 className="mt-3 font-display text-4xl font-bold text-[#E8E9E4] sm:text-5xl [text-wrap:balance]">
@@ -141,19 +148,22 @@ export function AboutArchitecturePage({ onLaunchApp, onNavigateDocs }) {
         </div>
       </section>
 
-      <section className="border-b border-[#343832] bg-[#171916] py-16 lg:py-24">
-        <div className="mx-auto max-w-[1360px] px-5 lg:px-8">
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <section className="border-b border-[#343832] tg-studio-alt py-16 lg:py-24">
+        <div className="mx-auto max-w-[1360px] px-5 lg:px-8 space-y-12">
+          <div className="grid grid-cols-1 divide-y md:grid-cols-2 md:gap-x-10 border-t border-b border-[#343832]">
             {ARCHITECTURE_PILLARS.map((pillar) => (
-              <TgFrame key={pillar.code} interactive tone="dark" className="p-6 space-y-3">
+              <div
+                key={pillar.code}
+                className="py-7 space-y-3 border-l-2 border-l-transparent hover:border-l-[#C8D76A] pl-4 transition-colors"
+              >
                 <TechnicalLabel tone="citron">{pillar.code}</TechnicalLabel>
                 <h2 className="font-display text-xl font-bold text-[#E8E9E4]">{pillar.title}</h2>
                 <p className="text-sm leading-relaxed text-[#A1A59D]">{pillar.detail}</p>
-              </TgFrame>
+              </div>
             ))}
           </div>
 
-          <TgFrame className="mt-10 p-8 flex flex-wrap items-center justify-between gap-6">
+          <div className="border-b border-[#343832] pb-8 flex flex-wrap items-center justify-between gap-6">
             <div className="max-w-xl">
               <TechnicalLabel tone="silver">INSPECT THE SPECIFICATION</TechnicalLabel>
               <h2 className="mt-2 font-display text-2xl font-bold text-[#E8E9E4]">
@@ -168,7 +178,7 @@ export function AboutArchitecturePage({ onLaunchApp, onNavigateDocs }) {
                 Launch Investigator
               </TgButton>
             </div>
-          </TgFrame>
+          </div>
         </div>
       </section>
     </main>

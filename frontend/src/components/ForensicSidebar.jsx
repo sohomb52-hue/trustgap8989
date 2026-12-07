@@ -55,7 +55,7 @@ export function ForensicSidebar({
           <button
             type="button"
             onClick={onCloseMobile}
-            className="tg-chamfer-btn p-1 text-[#A1A59D] hover:text-[#CFD6D2] lg:hidden"
+            className="tg-chamfer-btn p-1 text-[#A1A59D] hover:text-[#CFD6D2] lg:hidden cursor-pointer"
             aria-label="Close navigation"
           >
             <X className="h-4 w-4" />
@@ -77,10 +77,10 @@ export function ForensicSidebar({
                 onNavigate(id);
                 if (onCloseMobile) onCloseMobile();
               }}
-              className={`flex w-full items-center gap-2.5 px-2.5 py-2 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+              className={`flex w-full items-center gap-2.5 border-l-2 px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                 active
-                  ? 'tg-chamfer-btn bg-[#20231F] text-[#C8D76A] border border-[#CFD6D2]/40'
-                  : 'text-[#A1A59D] border border-transparent hover:bg-[#20231F]/60 hover:text-[#CFD6D2]'
+                  ? 'border-[#C8D76A] bg-[#20231F] text-[#C8D76A]'
+                  : 'border-transparent text-[#A1A59D] hover:bg-[#20231F] hover:text-[#CFD6D2]'
               }`}
             >
               <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -98,10 +98,10 @@ export function ForensicSidebar({
             onNavigate('embed');
             if (onCloseMobile) onCloseMobile();
           }}
-          className={`flex w-full items-center gap-2.5 px-2.5 py-2 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+          className={`flex w-full items-center gap-2.5 border-l-2 px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
             activeView === 'embed'
-              ? 'tg-chamfer-btn bg-[#20231F] text-[#C8D76A] border border-[#CFD6D2]/40'
-              : 'text-[#A1A59D] border border-transparent hover:bg-[#20231F]/60 hover:text-[#CFD6D2]'
+              ? 'border-[#C8D76A] bg-[#20231F] text-[#C8D76A]'
+              : 'border-transparent text-[#A1A59D] hover:bg-[#20231F] hover:text-[#CFD6D2]'
           }`}
         >
           <Code2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -154,7 +154,7 @@ export function ForensicSidebar({
             <button
               type="button"
               onClick={onLogout}
-              className="rounded-[3px] border border-[#343832] p-1.5 text-[#A1A59D] hover:text-[#E8E9E4] cursor-pointer"
+              className="tg-chamfer-btn border border-[#343832] bg-[#101110] p-1.5 text-[#A1A59D] hover:text-[#E8E9E4] cursor-pointer"
               aria-label="Sign out"
             >
               <LogOut className="h-3.5 w-3.5" />
@@ -182,7 +182,7 @@ export function ForensicSidebar({
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="fixed inset-0 bg-black/75" onClick={onCloseMobile} />
+          <div className="fixed inset-0 bg-[#101110]" onClick={onCloseMobile} />
           <div className="relative z-10">{sidebarBody}</div>
         </div>
       )}
@@ -199,7 +199,7 @@ export function ForensicSidebar({
               key={id}
               type="button"
               onClick={() => onNavigate(id)}
-              className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] whitespace-nowrap ${
+              className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] whitespace-nowrap cursor-pointer ${
                 active ? 'text-[#C8D76A]' : 'text-[#A1A59D]'
               }`}
             >

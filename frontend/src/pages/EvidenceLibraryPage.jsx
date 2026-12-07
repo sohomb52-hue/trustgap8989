@@ -3,7 +3,7 @@ import { RefreshCw, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { trustgapApi } from '../services/apiClient';
 import { SANDBOX_EVIDENCE } from '../services/sandboxDemoData';
-import { EmptyState, ErrorState, LoadingState, TechnicalLabel, TgFrame } from '../components/ui';
+import { EmptyState, ErrorState, LoadingState, TechnicalLabel, TgButton, TgFrame } from '../components/ui';
 
 const TYPE_FILTERS = ['all', 'url', 'message', 'email', 'qr_code', 'document', 'screenshot'];
 
@@ -78,21 +78,21 @@ export function EvidenceLibraryPage({ onOpenCase, onOpenSettings }) {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {error && <ErrorState message={error} onRetry={loadEvidence} />}
 
-      {/* Filter Header */}
-      <TgFrame className="p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1 border border-[#343832] bg-[#101110] p-1">
+      {/* Open Filter Header */}
+      <TgFrame className="py-4 border-b border-[#343832] flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap gap-4">
           {TYPE_FILTERS.map((t) => (
             <button
               key={t}
               type="button"
               onClick={() => setTypeFilter(t)}
-              className={`tg-chamfer-btn px-2.5 py-1 text-[11px] font-medium uppercase whitespace-nowrap cursor-pointer ${
+              className={`border-b-2 pb-1 text-[11px] font-medium uppercase whitespace-nowrap cursor-pointer transition-colors ${
                 typeFilter === t
-                  ? 'bg-[#C8D76A] text-[#101110] font-semibold'
-                  : 'text-[#A1A59D] hover:text-[#CFD6D2]'
+                  ? 'border-[#C8D76A] text-[#C8D76A] font-semibold'
+                  : 'border-transparent text-[#A1A59D] hover:text-[#CFD6D2]'
               }`}
             >
               {t.replace('_', ' ')}
@@ -100,21 +100,21 @@ export function EvidenceLibraryPage({ onOpenCase, onOpenSettings }) {
           ))}
         </div>
 
-        <div className="flex items-center gap-2 flex-1 max-w-sm">
+        <div className="flex items-center gap-3 flex-1 max-w-sm">
           <div className="relative flex-1">
-            <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#737970]" />
+            <Search className="absolute left-0 top-2 h-3.5 w-3.5 text-[#737970]" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter evidence by source, text, or case..."
-              className="w-full rounded-[2px] border border-[#343832] bg-[#101110] pl-8 pr-3 py-1.5 text-xs text-[#E8E9E4] focus:border-[#CFD6D2] focus:outline-none"
+              className="tg-underline-input pl-6 pr-2 py-1.5 text-xs placeholder:text-[#737970]"
             />
           </div>
           <button
             type="button"
             onClick={loadEvidence}
-            className="tg-chamfer-btn border border-[#343832] bg-[#101110] p-2 text-[#A1A59D] hover:text-[#CFD6D2] cursor-pointer"
+            className="tg-chamfer-btn border border-[#343832] bg-[#171916] p-2 text-[#A1A59D] hover:text-[#CFD6D2] cursor-pointer"
             aria-label="Refresh evidence library"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -122,14 +122,14 @@ export function EvidenceLibraryPage({ onOpenCase, onOpenSettings }) {
         </div>
       </TgFrame>
 
-      {/* Split Evidence Viewer */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <TgFrame className="lg:col-span-4 divide-y divide-[#343832]">
-          <div className="bg-[#101110] px-4 py-2.5">
+      {/* Split Open Evidence Viewer */}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="lg:col-span-4 divide-y divide-[#343832] border-b border-[#343832]">
+          <div className="pb-2.5">
             <TechnicalLabel tone="silver">SUBMITTED ARTIFACTS ({filtered.length})</TechnicalLabel>
           </div>
           {filtered.length === 0 ? (
-            <div className="p-6 text-center text-xs text-[#737970]">
+            <div className="py-6 text-center text-xs text-[#737970]">
               No matching evidence artifacts found.
             </div>
           ) : (
@@ -140,8 +140,10 @@ export function EvidenceLibraryPage({ onOpenCase, onOpenSettings }) {
                   key={ev.id}
                   type="button"
                   onClick={() => setSelectedId(ev.id)}
-                  className={`block w-full px-4 py-3 text-left transition-colors cursor-pointer ${
-                    isSelected ? 'bg-[#20231F]' : 'hover:bg-[#20231F]/50'
+                  className={`block w-full border-l-2 py-3.5 pr-3 text-left transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'border-[#C8D76A] bg-[#20231F] pl-3'
+                      : 'border-transparent pl-2 hover:border-[#CFD6D2] hover:bg-[#171916]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -165,17 +167,17 @@ export function EvidenceLibraryPage({ onOpenCase, onOpenSettings }) {
               );
             })
           )}
-        </TgFrame>
+        </div>
 
-        <TgFrame className="lg:col-span-8">
+        <div className="lg:col-span-8 lg:border-l lg:border-[#343832] lg:pl-8">
           {!active ? (
-            <div className="p-12 text-center text-xs text-[#737970]">
+            <div className="py-12 text-center text-xs text-[#737970]">
               Select an evidence item on the left to inspect its original content and extracted
               forensic indicators.
             </div>
           ) : (
             <div>
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#343832] px-5 py-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#343832] pb-4">
                 <div>
                   <TechnicalLabel>EVIDENCE VIEWER</TechnicalLabel>
                   <h2 className="mt-0.5 font-display text-base font-semibold text-[#E8E9E4]">
@@ -183,19 +185,20 @@ export function EvidenceLibraryPage({ onOpenCase, onOpenSettings }) {
                   </h2>
                 </div>
                 {active.investigation_id && onOpenCase && (
-                  <button
-                    type="button"
+                  <TgButton
+                    variant="secondary"
+                    size="sm"
+                    glyph="->"
                     onClick={() => onOpenCase(active.investigation_id)}
-                    className="rounded-[3px] border border-[#343832] bg-[#101110] px-3 py-1.5 text-xs text-[#C8D76A] hover:border-[#C8D76A] cursor-pointer"
                   >
                     Open Parent Case
-                  </button>
+                  </TgButton>
                 )}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#343832]">
+              <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#343832] pt-5">
                 {/* Left Column: Original Evidence */}
-                <div className="p-5 space-y-4">
+                <div className="pb-5 md:pb-0 md:pr-6 space-y-4">
                   <TechnicalLabel>ORIGINAL EVIDENCE</TechnicalLabel>
                   <div className="space-y-1 font-mono-tabular text-xs text-[#A1A59D]">
                     <div>TYPE: {active.evidence_type}</div>
@@ -203,20 +206,20 @@ export function EvidenceLibraryPage({ onOpenCase, onOpenSettings }) {
                     <div>STATUS: {active.analysis_status || 'completed'}</div>
                     <div>SUBMITTED: {new Date(active.created_at).toLocaleString()}</div>
                   </div>
-                  <pre className="overflow-x-auto whitespace-pre-wrap border border-[#343832] bg-[#101110] p-3.5 font-mono-tabular text-xs leading-relaxed text-[#E8E9E4]">
+                  <pre className="overflow-x-auto whitespace-pre-wrap border-l-2 border-[#7896AE] pl-3.5 py-1 font-mono-tabular text-xs leading-relaxed text-[#E8E9E4]">
                     {active.raw_content || 'Binary evidence stored securely on server.'}
                   </pre>
                 </div>
 
                 {/* Right Column: Extracted Signals */}
-                <div className="p-5 space-y-4">
+                <div className="pt-5 md:pt-0 md:pl-6 space-y-4">
                   <TechnicalLabel>EXTRACTED ANALYSIS</TechnicalLabel>
 
                   <div>
                     <div className="font-mono-tabular text-[11px] text-[#737970]">
                       EXTRACTED TEXT / METADATA
                     </div>
-                    <div className="mt-1.5 border border-[#343832] bg-[#101110] p-3 text-xs leading-relaxed text-[#E8E9E4]">
+                    <div className="mt-1.5 border-l-2 border-[#CFD6D2] pl-3.5 py-1 text-xs leading-relaxed text-[#E8E9E4]">
                       {active.extracted_text || active.raw_content || 'No text extracted.'}
                     </div>
                   </div>
@@ -271,7 +274,7 @@ export function EvidenceLibraryPage({ onOpenCase, onOpenSettings }) {
               </div>
             </div>
           )}
-        </TgFrame>
+        </div>
       </div>
     </div>
   );

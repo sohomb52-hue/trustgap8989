@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
+import { CyberTopographyBackdrop } from '../components/CyberTopographyBackdrop';
 import { CASE_DOSSIERS } from '../services/caseDossiersData';
 import { RiskSummaryLine } from '../components/RiskBadgeText';
 import {
@@ -7,7 +8,6 @@ import {
   RiskIndicatorBar,
   TechnicalLabel,
   TgButton,
-  TgFrame,
 } from '../components/ui';
 
 export function CasesIndexPage({ onOpenCaseStudy, onLaunchCaseWorkspace }) {
@@ -19,8 +19,10 @@ export function CasesIndexPage({ onOpenCaseStudy, onLaunchCaseWorkspace }) {
       : CASE_DOSSIERS.filter((item) => item.riskLevel === filter);
 
   return (
-    <main className="bg-[#101110] text-[#E8E9E4] py-16 lg:py-24">
-      <div className="mx-auto max-w-[1360px] px-5 lg:px-8 space-y-12">
+    <main className="relative text-[#E8E9E4] py-16 lg:py-24 overflow-hidden">
+      <CyberTopographyBackdrop variant="studio" />
+
+      <div className="relative z-10 mx-auto max-w-[1360px] px-5 lg:px-8 space-y-12">
         <div className="border-b border-[#343832] pb-8 flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
             <TechnicalLabel tone="silver">FORENSIC CASE ARCHIVE · RECONSTRUCTED CHAINS</TechnicalLabel>
@@ -34,7 +36,7 @@ export function CasesIndexPage({ onOpenCaseStudy, onLaunchCaseWorkspace }) {
           </div>
 
           <div
-            className="flex gap-1 border border-[#343832] bg-[#171916] p-1"
+            className="flex gap-5 border-b border-[#343832]"
             role="group"
             aria-label="Filter case dossiers by risk level"
           >
@@ -47,10 +49,10 @@ export function CasesIndexPage({ onOpenCaseStudy, onLaunchCaseWorkspace }) {
                 key={tab.id}
                 type="button"
                 onClick={() => setFilter(tab.id)}
-                className={`px-3 py-1.5 font-mono-tabular text-[11px] whitespace-nowrap cursor-pointer transition-colors ${
+                className={`pb-2 border-b-2 font-mono-tabular text-[11px] whitespace-nowrap cursor-pointer transition-colors ${
                   filter === tab.id
-                    ? 'bg-[#C8D76A] text-[#101110] font-semibold'
-                    : 'text-[#A1A59D] hover:text-[#CFD6D2]'
+                    ? 'border-[#C8D76A] text-[#C8D76A] font-semibold'
+                    : 'border-transparent text-[#A1A59D] hover:text-[#CFD6D2]'
                 }`}
               >
                 {tab.label}
@@ -59,9 +61,9 @@ export function CasesIndexPage({ onOpenCaseStudy, onLaunchCaseWorkspace }) {
           </div>
         </div>
 
-        <div className="space-y-6">
+        <div className="divide-y divide-[#343832] border-b border-[#343832]">
           {filtered.map((dossier) => (
-            <TgFrame key={dossier.slug} interactive className="p-6 lg:p-8">
+            <div key={dossier.slug} className="py-10">
               <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
                 <div className="lg:col-span-7 space-y-4">
                   <div className="flex flex-wrap items-center gap-4 font-mono-tabular text-xs">
@@ -104,7 +106,7 @@ export function CasesIndexPage({ onOpenCaseStudy, onLaunchCaseWorkspace }) {
                   </div>
                 </div>
 
-                <div className="lg:col-span-5">
+                <div className="lg:col-span-5 lg:border-l lg:border-[#343832] lg:pl-8">
                   <AsciiSchematic
                     caption={`TOPOLOGY TRACE · ${dossier.artifactTypes.join(' · ').toUpperCase()}`}
                     lines={dossier.asciiTrace.map((line, i) => ({
@@ -119,7 +121,7 @@ export function CasesIndexPage({ onOpenCaseStudy, onLaunchCaseWorkspace }) {
                   />
                 </div>
               </div>
-            </TgFrame>
+            </div>
           ))}
         </div>
       </div>
@@ -141,9 +143,10 @@ export function CaseStudyDetailPage({
   const nextDossier = CASE_DOSSIERS[(currentIdx + 1) % CASE_DOSSIERS.length];
 
   return (
-    <main className="bg-[#101110] text-[#E8E9E4] py-14 lg:py-20">
-      <div className="mx-auto max-w-[1360px] px-5 lg:px-8 space-y-12">
-        {/* Top Breadcrumb + Direct Graph Action */}
+    <main className="relative text-[#E8E9E4] py-14 lg:py-20 overflow-hidden">
+      <CyberTopographyBackdrop variant="studio" />
+
+      <div className="relative z-10 mx-auto max-w-[1360px] px-5 lg:px-8 space-y-12">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#343832] pb-6">
           <button
             type="button"
@@ -163,7 +166,7 @@ export function CaseStudyDetailPage({
           </TgButton>
         </div>
 
-        {/* Hero Monograph Title & Telemetry Strip */}
+        {/* Hero Monograph Title & Open Telemetry Strip */}
         <section className="space-y-6">
           <div className="flex flex-wrap items-center gap-3 font-mono-tabular text-xs">
             <span className="text-[#C8D76A]">CASE DOSSIER {dossier.index}</span>
@@ -179,7 +182,7 @@ export function CaseStudyDetailPage({
             {dossier.overview}
           </p>
 
-          <div className="grid grid-cols-1 gap-4 border-y border-[#343832] py-5 sm:grid-cols-4">
+          <div className="grid grid-cols-1 gap-6 border-y border-[#343832] py-6 sm:grid-cols-4">
             <div>
               <TechnicalLabel>RISK SCORE</TechnicalLabel>
               <div className="mt-1 font-display text-2xl font-bold text-[#D4A05C]">
@@ -205,17 +208,17 @@ export function CaseStudyDetailPage({
           </div>
         </section>
 
-        {/* Interactive Attack Chain Graph + Inspector */}
-        <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <TgFrame tone="dark" className="lg:col-span-8 p-5 overflow-x-auto">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
+        {/* Interactive Attack Chain Graph + Unboxed Inspector */}
+        <section className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-8 space-y-3 overflow-x-auto">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
               <span className="text-[#CFD6D2]">INTERACTIVE ATTACK CHAIN TOPOLOGY</span>
               <span className="text-[#737970]">SELECT ANY NODE TO INSPECT PROVENANCE</span>
             </div>
 
             <svg
               viewBox="0 0 840 270"
-              className="w-full min-w-[640px] h-auto border border-[#343832] bg-[#171916]"
+              className="w-full min-w-[640px] h-auto border-t border-b border-[#343832] bg-[#171916]"
               role="img"
               aria-label={`Attack chain graph for ${dossier.title}`}
             >
@@ -229,8 +232,8 @@ export function CaseStudyDetailPage({
                   stroke={edge.color}
                   strokeWidth="1.6"
                   strokeDasharray={edge.dashed ? '5 4' : undefined}
-                  initial={prefersReduced ? false : { pathLength: 0, opacity: 0.4 }}
-                  animate={{ pathLength: 1, opacity: 0.95 }}
+                  initial={prefersReduced ? false : { pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
                   transition={{ duration: 0.45, delay: idx * 0.08 }}
                 />
               ))}
@@ -282,9 +285,9 @@ export function CaseStudyDetailPage({
                 );
               })}
             </svg>
-          </TgFrame>
+          </div>
 
-          <TgFrame className="lg:col-span-4 p-6 flex flex-col justify-between">
+          <div className="lg:col-span-4 lg:border-l lg:border-[#343832] lg:pl-8 flex flex-col justify-between space-y-6">
             <div className="space-y-3">
               <TechnicalLabel tone="citron">SELECTED NODE INSPECTOR</TechnicalLabel>
               <div className="font-mono-tabular text-xs" style={{ color: selectedNode.color }}>
@@ -299,18 +302,16 @@ export function CaseStudyDetailPage({
               <p className="pt-2 text-sm leading-relaxed text-[#A1A59D]">{selectedNode.detail}</p>
             </div>
 
-            <div className="mt-6 border-t border-[#343832] pt-4">
-              <AsciiSchematic
-                caption="CLI TRACE"
-                lines={dossier.asciiTrace.slice(2, 6)}
-              />
-            </div>
-          </TgFrame>
+            <AsciiSchematic
+              caption="CLI TRACE"
+              lines={dossier.asciiTrace.slice(2, 6)}
+            />
+          </div>
         </section>
 
-        {/* Six-Dimension Risk Matrix & Mitigations */}
-        <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <TgFrame className="lg:col-span-7 p-6 space-y-5">
+        {/* Six-Dimension Risk Matrix & Unboxed Mitigations */}
+        <section className="grid grid-cols-1 gap-10 border-t border-[#343832] pt-10 lg:grid-cols-12">
+          <div className="lg:col-span-7 space-y-5">
             <TechnicalLabel tone="silver">EXPLAINABLE SIX-DIMENSION RISK BREAKDOWN</TechnicalLabel>
             <div className="space-y-4">
               {dossier.riskDimensions.map((cat) => (
@@ -325,15 +326,15 @@ export function CaseStudyDetailPage({
                 </div>
               ))}
             </div>
-          </TgFrame>
+          </div>
 
-          <TgFrame tone="elevated" className="lg:col-span-5 p-6 flex flex-col justify-between space-y-6">
+          <div className="lg:col-span-5 lg:border-l lg:border-[#343832] lg:pl-8 flex flex-col justify-between space-y-8">
             <div>
               <TechnicalLabel tone="citron">DEFENSIVE COUNTERMEASURES</TechnicalLabel>
               <h3 className="mt-2 font-display text-xl font-bold text-[#E8E9E4]">
                 Recommended Investigator Actions
               </h3>
-              <ul className="mt-4 space-y-3 text-sm text-[#E8E9E4]">
+              <ul className="mt-4 space-y-3.5 text-sm text-[#E8E9E4]">
                 {dossier.recommendedActions.map((action, idx) => (
                   <li key={idx} className="border-l-2 border-[#C8D76A] pl-3 leading-relaxed">
                     {action}
@@ -358,7 +359,7 @@ export function CaseStudyDetailPage({
                 Next Case
               </TgButton>
             </div>
-          </TgFrame>
+          </div>
         </section>
       </div>
     </main>

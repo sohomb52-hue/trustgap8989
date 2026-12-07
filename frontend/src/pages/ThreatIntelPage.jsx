@@ -41,8 +41,8 @@ export function ThreatIntelPage() {
   };
 
   return (
-    <div className="space-y-5">
-      <TgFrame className="p-5">
+    <div className="space-y-8">
+      <TgFrame className="py-5">
         <TechnicalLabel tone="silver">INDICATOR INTELLIGENCE</TechnicalLabel>
         <h2 className="mt-1 font-display text-base font-semibold text-[#E8E9E4]">
           Threat Intelligence Indicator Lookup
@@ -52,27 +52,27 @@ export function ThreatIntelPage() {
           accounts is strictly isolated.
         </p>
 
-        <form onSubmit={handleSearch} className="mt-4 flex flex-col gap-3 sm:flex-row">
+        <form onSubmit={handleSearch} className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-end">
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search domain, URL, IP, email, phone, or payment URI..."
-            className="flex-1 rounded-[2px] border border-[#343832] bg-[#101110] px-3 py-2 font-mono-tabular text-sm text-[#E8E9E4] focus:border-[#CFD6D2] focus:outline-none"
+            className="tg-underline-input flex-1 py-2 font-mono-tabular text-sm placeholder:text-[#737970]"
           />
           <select
             value={indicatorType}
             onChange={(e) => setIndicatorType(e.target.value)}
-            className="rounded-[2px] border border-[#343832] bg-[#101110] px-3 py-2 text-xs text-[#E8E9E4]"
+            className="tg-underline-input sm:w-48 py-2 text-xs bg-[#101110]"
           >
-            <option value="">All Types</option>
-            <option value="domain">Domain</option>
-            <option value="url">URL</option>
-            <option value="ip_address">IP Address</option>
-            <option value="email">Email</option>
-            <option value="phone_number">Phone Number</option>
-            <option value="payment_uri">Payment URI</option>
-            <option value="brand">Brand</option>
+            <option value="" className="bg-[#171916]">All Types</option>
+            <option value="domain" className="bg-[#171916]">Domain</option>
+            <option value="url" className="bg-[#171916]">URL</option>
+            <option value="ip_address" className="bg-[#171916]">IP Address</option>
+            <option value="email" className="bg-[#171916]">Email</option>
+            <option value="phone_number" className="bg-[#171916]">Phone Number</option>
+            <option value="payment_uri" className="bg-[#171916]">Payment URI</option>
+            <option value="brand" className="bg-[#171916]">Brand</option>
           </select>
           <TgButton
             type="submit"
@@ -85,35 +85,39 @@ export function ThreatIntelPage() {
           </TgButton>
         </form>
 
-        {error && <div className="mt-3 text-xs text-[#D85D55]">{error}</div>}
+        {error && (
+          <div className="mt-4 border-l-2 border-[#D85D55] pl-3 text-xs text-[#D85D55]">
+            {error}
+          </div>
+        )}
       </TgFrame>
 
-      <TgFrame className="overflow-hidden">
+      <TgFrame className="overflow-hidden border-b border-[#343832]">
         {results.length === 0 ? (
-          <div className="p-8 text-center text-xs text-[#737970]">
+          <div className="py-10 text-center text-xs text-[#737970]">
             No matching indicators loaded. Run an investigation or search above.
           </div>
         ) : (
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#343832] bg-[#101110] font-mono-tabular text-[11px] text-[#737970]">
+            <thead className="border-b border-[#343832] font-mono-tabular text-[11px] text-[#737970]">
               <tr>
-                <th className="px-4 py-2.5 font-medium">TYPE</th>
+                <th className="py-2.5 pr-4 font-medium">TYPE</th>
                 <th className="px-4 py-2.5 font-medium">NORMALIZED VALUE</th>
                 <th className="px-4 py-2.5 font-medium">SOURCE</th>
-                <th className="px-4 py-2.5 font-medium text-right">CONFIDENCE</th>
+                <th className="py-2.5 pl-4 font-medium text-right">CONFIDENCE</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#343832]">
               {results.map((item) => (
-                <tr key={item.id} className="hover:bg-[#20231F]/60">
-                  <td className="px-4 py-2.5 font-mono-tabular text-[#7896AE]">
+                <tr key={item.id} className="hover:bg-[#20231F]">
+                  <td className="py-3 pr-4 font-mono-tabular text-[#7896AE]">
                     {item.indicator_type}
                   </td>
-                  <td className="px-4 py-2.5 font-mono-tabular text-[#E8E9E4] break-all">
+                  <td className="px-4 py-3 font-mono-tabular text-[#E8E9E4] break-all">
                     {item.normalized_value}
                   </td>
-                  <td className="px-4 py-2.5 text-[#A1A59D]">{item.source}</td>
-                  <td className="px-4 py-2.5 text-right font-mono-tabular text-[#C8D76A]">
+                  <td className="px-4 py-3 text-[#A1A59D]">{item.source}</td>
+                  <td className="py-3 pl-4 text-right font-mono-tabular text-[#C8D76A]">
                     {Math.round((item.confidence || 0) * 100)}%
                   </td>
                 </tr>

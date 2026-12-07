@@ -114,7 +114,7 @@ export function EvidenceIntakePanel({ investigationId, onAnalysisFinished, onOpe
   };
 
   return (
-    <TgFrame className="p-6">
+    <TgFrame className="py-6">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#343832] pb-5">
         <div>
           <TechnicalLabel tone="silver">EVIDENCE SUBMISSION</TechnicalLabel>
@@ -127,9 +127,9 @@ export function EvidenceIntakePanel({ investigationId, onAnalysisFinished, onOpe
           </p>
         </div>
 
-        {/* Clean segmented artifact selector */}
+        {/* Open bottom-ruled artifact selector */}
         <div
-          className="flex flex-wrap gap-1 border border-[#343832] bg-[#101110] p-1"
+          className="flex flex-wrap gap-4 border-b border-[#343832]"
           role="tablist"
           aria-label="Evidence type"
         >
@@ -146,10 +146,10 @@ export function EvidenceIntakePanel({ investigationId, onAnalysisFinished, onOpe
                   setFile(null);
                   setError('');
                 }}
-                className={`tg-chamfer-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                className={`inline-flex items-center gap-1.5 border-b-2 pb-2 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
                   active
-                    ? 'bg-[#C8D76A] text-[#101110] font-semibold'
-                    : 'text-[#A1A59D] hover:text-[#CFD6D2]'
+                    ? 'border-[#C8D76A] text-[#C8D76A] font-semibold'
+                    : 'border-transparent text-[#A1A59D] hover:text-[#CFD6D2]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -161,7 +161,7 @@ export function EvidenceIntakePanel({ investigationId, onAnalysisFinished, onOpe
       </div>
 
       {(backendStatus !== 'connected' || !user) && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border border-[#D4A05C]/40 bg-[#20231F] px-4 py-3 text-xs text-[#D4A05C]">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-b border-l-2 border-[#D4A05C] bg-[#171916] px-4 py-3 text-xs text-[#D4A05C]">
           <span>
             Live submission requires a connected Rust backend and authenticated session.
           </span>
@@ -177,26 +177,28 @@ export function EvidenceIntakePanel({ investigationId, onAnalysisFinished, onOpe
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-5 space-y-5">
+      <form onSubmit={handleSubmit} className="mt-6 space-y-6">
         {mode === 'url' && (
           <div>
-            <label className="block text-xs font-medium text-[#A1A59D]">Suspicious URL</label>
+            <label className="block font-mono-tabular text-[11px] text-[#CFD6D2]">
+              SUSPICIOUS URL
+            </label>
             <input
               type="url"
               required
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
               placeholder="https://example-portal.tld/verify"
-              className="mt-1.5 w-full rounded-[3px] border border-[#343832] bg-[#101110] px-3 py-2.5 font-mono-tabular text-sm text-[#E8E9E4] focus:border-[#C8D76A] focus:outline-none"
+              className="tg-underline-input mt-1.5 py-2.5 font-mono-tabular text-sm placeholder:text-[#737970]"
             />
           </div>
         )}
 
         {(mode === 'message' || mode === 'email') && (
-          <div className="space-y-4">
+          <div className="space-y-5">
             <div>
-              <label className="block text-xs font-medium text-[#A1A59D]">
-                {mode === 'email' ? 'Email Body Content' : 'SMS / WhatsApp / Chat Transcript'}
+              <label className="block font-mono-tabular text-[11px] text-[#CFD6D2]">
+                {mode === 'email' ? 'EMAIL BODY CONTENT' : 'SMS / WHATSAPP / CHAT TRANSCRIPT'}
               </label>
               <textarea
                 required
@@ -208,21 +210,21 @@ export function EvidenceIntakePanel({ investigationId, onAnalysisFinished, onOpe
                     ? 'Paste the suspicious email text or phishing notice...'
                     : 'Paste suspicious SMS, WhatsApp, or job recruitment message...'
                 }
-                className="mt-1.5 w-full rounded-[3px] border border-[#343832] bg-[#101110] px-3 py-2.5 text-sm text-[#E8E9E4] focus:border-[#C8D76A] focus:outline-none"
+                className="tg-underline-input mt-1.5 py-2.5 text-sm placeholder:text-[#737970]"
               />
             </div>
 
             {mode === 'email' && (
               <div>
-                <label className="block text-xs font-medium text-[#A1A59D]">
-                  Raw Email Headers (optional — SPF / DKIM / Reply-To analysis)
+                <label className="block font-mono-tabular text-[11px] text-[#CFD6D2]">
+                  RAW EMAIL HEADERS (OPTIONAL — SPF / DKIM / REPLY-TO ANALYSIS)
                 </label>
                 <textarea
                   rows={3}
                   value={headersInput}
                   onChange={(e) => setHeadersInput(e.target.value)}
                   placeholder="From: ...&#10;Reply-To: ...&#10;Authentication-Results: ..."
-                  className="mt-1.5 w-full rounded-[3px] border border-[#343832] bg-[#101110] px-3 py-2 font-mono-tabular text-xs text-[#E8E9E4] focus:border-[#C8D76A] focus:outline-none"
+                  className="tg-underline-input mt-1.5 py-2 font-mono-tabular text-xs placeholder:text-[#737970]"
                 />
               </div>
             )}
@@ -231,12 +233,12 @@ export function EvidenceIntakePanel({ investigationId, onAnalysisFinished, onOpe
 
         {isFileMode && (
           <div>
-            <label className="block text-xs font-medium text-[#A1A59D] mb-1.5">
+            <label className="block font-mono-tabular text-[11px] text-[#CFD6D2] mb-2">
               {mode === 'qr'
-                ? 'QR Code Image (PNG, JPEG, WEBP)'
+                ? 'QR CODE IMAGE (PNG, JPEG, WEBP)'
                 : mode === 'screenshot'
-                  ? 'Conversation or Payment Screenshot (PNG, JPEG, WEBP)'
-                  : 'Document or Email File (PDF, EML, TXT, PNG, JPEG)'}
+                  ? 'CONVERSATION OR PAYMENT SCREENSHOT (PNG, JPEG, WEBP)'
+                  : 'DOCUMENT OR EMAIL FILE (PDF, EML, TXT, PNG, JPEG)'}
             </label>
             <label
               onDragOver={(e) => {
@@ -245,10 +247,10 @@ export function EvidenceIntakePanel({ investigationId, onAnalysisFinished, onOpe
               }}
               onDragLeave={() => setDragActive(false)}
               onDrop={handleDrop}
-              className={`flex flex-col items-center justify-center border px-5 py-8 text-center cursor-pointer transition-colors ${
+              className={`flex flex-col items-center justify-center border-t border-b border-dashed py-8 px-4 text-center cursor-pointer transition-colors ${
                 dragActive
                   ? 'border-[#C8D76A] bg-[#20231F]'
-                  : 'border-dashed border-[#343832] bg-[#101110] hover:border-[#737970]'
+                  : 'border-[#343832] hover:border-[#CFD6D2]'
               }`}
             >
               <UploadCloud className="h-6 w-6 text-[#A1A59D]" aria-hidden="true" />
@@ -269,51 +271,51 @@ export function EvidenceIntakePanel({ investigationId, onAnalysisFinished, onOpe
         )}
 
         {/* Optional Analysis Settings */}
-        <div className="grid grid-cols-1 gap-4 border-t border-[#343832] pt-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 border-t border-[#343832] pt-5 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-medium text-[#A1A59D]">
-              Source Label (optional)
+            <label className="block font-mono-tabular text-[11px] text-[#CFD6D2]">
+              SOURCE LABEL (OPTIONAL)
             </label>
             <input
               type="text"
               value={sourceLabel}
               onChange={(e) => setSourceLabel(e.target.value)}
               placeholder="e.g., WhatsApp HR message, Onboarding portal"
-              className="mt-1.5 w-full rounded-[3px] border border-[#343832] bg-[#101110] px-3 py-2 text-xs text-[#E8E9E4] focus:border-[#C8D76A] focus:outline-none"
+              className="tg-underline-input mt-1.5 py-2 text-xs placeholder:text-[#737970]"
             />
           </div>
 
           {!investigationId && (
             <div>
-              <label className="block text-xs font-medium text-[#A1A59D]">
-                Attach to Investigation ID (optional)
+              <label className="block font-mono-tabular text-[11px] text-[#CFD6D2]">
+                ATTACH TO INVESTIGATION ID (OPTIONAL)
               </label>
               <input
                 type="text"
                 value={targetCaseId}
                 onChange={(e) => setTargetCaseId(e.target.value)}
                 placeholder="Leave blank to open a new case"
-                className="mt-1.5 w-full rounded-[3px] border border-[#343832] bg-[#101110] px-3 py-2 font-mono-tabular text-xs text-[#E8E9E4] focus:border-[#C8D76A] focus:outline-none"
+                className="tg-underline-input mt-1.5 py-2 font-mono-tabular text-xs placeholder:text-[#737970]"
               />
             </div>
           )}
         </div>
 
         {error && (
-          <div className="border border-[#D85D55]/50 bg-[#D85D55]/10 px-3.5 py-2.5 text-xs text-[#D85D55]">
+          <div className="border-t border-b border-l-2 border-[#D85D55] bg-[#171916] px-3.5 py-2.5 text-xs text-[#D85D55]">
             {error}
           </div>
         )}
 
         {job && (
-          <div className="border border-[#343832] bg-[#101110] px-4 py-3 text-xs space-y-2">
+          <div className="border-t border-b border-[#343832] py-3 text-xs space-y-2">
             <div className="flex items-center justify-between text-[#E8E9E4]">
               <span className="font-mono-tabular">JOB {job.job_id.slice(0, 8)}</span>
               <span className="font-mono-tabular text-[#C8D76A]">
                 {job.status} · {job.progress_percent}%
               </span>
             </div>
-            <div className="h-1 w-full bg-[#171916]">
+            <div className="h-1 w-full bg-[#20231F]">
               <div
                 className="h-full bg-[#C8D76A] transition-all duration-300"
                 style={{ width: `${job.progress_percent || 0}%` }}
@@ -325,7 +327,7 @@ export function EvidenceIntakePanel({ investigationId, onAnalysisFinished, onOpe
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-4 pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#343832] pt-4">
           <TechnicalLabel tone="silver">SERVER-SIDE DETERMINISTIC + SEMANTIC PIPELINE</TechnicalLabel>
           <TgButton type="submit" variant="primary" glyph="->" disabled={disabled}>
             {submitting ? 'Queuing Analysis...' : 'Begin Investigation'}

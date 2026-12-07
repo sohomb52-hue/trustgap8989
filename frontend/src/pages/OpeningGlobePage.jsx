@@ -17,6 +17,58 @@ function detectSoftwareGl(gl) {
   }
 }
 
+// Solid Studio-Lit Cyber-Topography Background Shader (Zero black screen, zero blur)
+const BACKDROP_VERTEX = `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.9999, 1.0);
+  }
+`;
+
+const BACKDROP_FRAGMENT = `
+  uniform float uTime;
+  uniform vec2 uResolution;
+  varying vec2 vUv;
+
+  void main() {
+    vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
+    vec2 p = (vUv - 0.5) * aspect;
+
+    // Solid Studio Lighting Base (#20231F center -> #171916 mid -> #101110 perimeter)
+    float rad = length(p);
+    vec3 colOuter = vec3(0.0627, 0.0667, 0.0627);   // #101110
+    vec3 colMid   = vec3(0.0902, 0.0980, 0.0863);   // #171916
+    vec3 colCore  = vec3(0.1450, 0.1600, 0.1380);   // illuminated #20231F+
+
+    vec3 bg = mix(colCore, colMid, smoothstep(0.05, 0.55, rad));
+    bg = mix(bg, colOuter, smoothstep(0.48, 1.05, rad));
+
+    // Precision Cyber-Topography Isolines
+    float field = sin(p.x * 4.2 + uTime * 0.04) * cos(p.y * 3.8 - uTime * 0.03)
+                + 0.45 * sin(rad * 6.5 - p.x * 2.2);
+    float contour = abs(fract(field * 4.5) - 0.5);
+    float lineMask = 1.0 - smoothstep(0.0, 0.038, contour);
+    bg = mix(bg, vec3(0.204, 0.220, 0.196), lineMask * 0.52); // #343832 contour hairlines
+
+    // Concentric Tactical Sector Rings
+    float ring1 = 1.0 - smoothstep(0.0, 0.0028, abs(rad - 0.29));
+    float ring2 = 1.0 - smoothstep(0.0, 0.0024, abs(rad - 0.44));
+    float ring3 = 1.0 - smoothstep(0.0, 0.0020, abs(rad - 0.62));
+    bg = mix(bg, vec3(0.471, 0.588, 0.682), ring1 * 0.25); // #7896AE
+    bg = mix(bg, vec3(0.812, 0.839, 0.824), ring2 * 0.18); // #CFD6D2
+    bg = mix(bg, vec3(0.204, 0.220, 0.196), ring3 * 0.48); // #343832
+
+    // Fine Drafting Grid Axes
+    float gridX = 1.0 - smoothstep(0.0, 0.0018, abs(fract(p.x * 4.0) - 0.5));
+    float gridY = 1.0 - smoothstep(0.0, 0.0018, abs(fract(p.y * 4.0) - 0.5));
+    float grid = max(gridX, gridY);
+    bg = mix(bg, vec3(0.204, 0.220, 0.196), grid * 0.24);
+
+    gl_FragColor = vec4(bg, 1.0);
+  }
+`;
+
 const VERTEX_SHADER = `
   uniform float uTime;
   uniform vec3 uHoverPoint;
@@ -38,17 +90,16 @@ const VERTEX_SHADER = `
     vec3 pos = position;
     vec3 normalDir = normalize(position);
 
-    // Subtle organic ambient breathing along surface
     float breathe = sin(uTime * 1.15 + aSeed * 18.0) * 0.022;
     pos += normalDir * breathe;
 
-    // 1. Hover repulsion scatter in local sphere coordinates
+    // 1. Hover repulsion scatter
     float hoverDist = distance(position, uHoverPoint);
     float hoverMask = (1.0 - smoothstep(0.0, 0.92, hoverDist)) * uHoverStrength;
     float hoverSwirl = sin(uTime * 4.5 + aSeed * 12.0) * 0.12;
     pos += (aScatterDir * 0.85 + normalDir * 0.35 + vec3(hoverSwirl, -hoverSwirl, 0.0)) * hoverMask;
 
-    // 2. Click shockwave scatter pulse travelling across globe sphere
+    // 2. Click shockwave scatter pulse
     float pulseWave = 0.0;
     if (uPulseAge > 0.0 && uPulseAge < 1.0) {
       float arcDist = distance(normalDir, normalize(uPulseOrigin));
@@ -58,7 +109,7 @@ const VERTEX_SHADER = `
       pos += (normalDir * 0.65 + aScatterDir * 0.45) * band;
     }
 
-    // 3. Radial scatter burst when entering the main TRUSTGAP website
+    // 3. Radial scatter burst on entry
     float burstEase = uBurst * uBurst * (1.2 + aSeed * 1.1);
     pos += (aScatterDir * 5.8 + normalDir * 3.4) * burstEase;
 
@@ -69,12 +120,11 @@ const VERTEX_SHADER = `
     float sizeBoost = 1.0 + hoverMask * 0.55 + pulseWave * 0.65;
     gl_PointSize = aSize * sizeBoost * depthScale * uPixelRatio;
 
-    // Highlight scattered particles cleanly toward Titanium Silver / Citron
     vec3 highlight = mix(aColor, vec3(0.784, 0.843, 0.416), clamp(hoverMask * 0.65 + pulseWave * 0.75, 0.0, 1.0));
     vColor = highlight;
 
     float depthFade = smoothstep(-8.5, 2.2, mvPosition.z);
-    vAlpha = clamp((0.55 + 0.45 * depthFade) * (1.0 - smoothstep(0.35, 1.0, uBurst)), 0.0, 1.0);
+    vAlpha = clamp((0.62 + 0.38 * depthFade) * (1.0 - smoothstep(0.35, 1.0, uBurst)), 0.0, 1.0);
   }
 `;
 
@@ -86,14 +136,11 @@ const FRAGMENT_SHADER = `
     vec2 uv = gl_PointCoord - vec2(0.5);
     float d = length(uv);
     if (d > 0.5) discard;
-
-    // Crisp anti-aliased point with bright core
     float strength = smoothstep(0.5, 0.08, d);
     gl_FragColor = vec4(vColor, strength * vAlpha);
   }
 `;
 
-// Threat hub coordinates on unit sphere for realistic cluster concentration
 const THREAT_HUBS = [
   new THREE.Vector3(0.72, 0.48, 0.50).normalize(),
   new THREE.Vector3(-0.68, 0.54, 0.49).normalize(),
@@ -138,7 +185,7 @@ export function OpeningGlobePage({ onEnter }) {
 
       renderer = new THREE.WebGLRenderer({
         antialias: true,
-        alpha: true,
+        alpha: false,
         powerPreference: 'high-performance',
       });
 
@@ -148,7 +195,7 @@ export function OpeningGlobePage({ onEnter }) {
       renderer.setPixelRatio(dpr);
       renderer.setSize(width, height, false);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.setClearColor(0x101110, 1);
+      renderer.setClearColor(0x171916, 1);
 
       renderer.domElement.style.width = '100%';
       renderer.domElement.style.height = '100%';
@@ -160,40 +207,54 @@ export function OpeningGlobePage({ onEnter }) {
       camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
       camera.position.set(0, 0.08, width < 640 ? 7.6 : 5.9);
 
+      // Opaque Studio Cyber-Topography Backdrop Quad
+      const bgUniforms = {
+        uTime: { value: 0 },
+        uResolution: { value: new THREE.Vector2(width, height) },
+      };
+      const bgGeo = register(new THREE.PlaneGeometry(2, 2));
+      const bgMat = register(
+        new THREE.ShaderMaterial({
+          uniforms: bgUniforms,
+          vertexShader: BACKDROP_VERTEX,
+          fragmentShader: BACKDROP_FRAGMENT,
+          depthWrite: false,
+          depthTest: false,
+        })
+      );
+      const bgMesh = new THREE.Mesh(bgGeo, bgMat);
+      bgMesh.frustumCulled = false;
+      bgMesh.renderOrder = -10;
+      scene.add(bgMesh);
+
       const globeGroup = new THREE.Group();
       scene.add(globeGroup);
 
-      // Subtle dark matte core sphere to occlude far-back wireframe slightly & sharpen silhouette
+      // Solid Matte Globe Core
       const coreGeo = register(new THREE.SphereGeometry(GLOBE_RADIUS * 0.94, 32, 24));
       const coreMat = register(
         new THREE.MeshBasicMaterial({
-          color: 0x101110,
-          transparent: true,
-          opacity: 0.82,
+          color: 0x171916,
         })
       );
       const coreMesh = new THREE.Mesh(coreGeo, coreMat);
       globeGroup.add(coreMesh);
 
-      // Subtle architectural meridian wireframe & orbital rings
+      // Structural Wireframe Meridians
       const wireGeo = register(new THREE.SphereGeometry(GLOBE_RADIUS * 0.992, 24, 14));
       const wireMat = register(
         new THREE.MeshBasicMaterial({
           color: 0x343832,
           wireframe: true,
-          transparent: true,
-          opacity: 0.24,
         })
       );
       const wireMesh = new THREE.Mesh(wireGeo, wireMat);
       globeGroup.add(wireMesh);
 
-      const eqRingGeo = register(new THREE.TorusGeometry(GLOBE_RADIUS * 1.18, 0.006, 8, 96));
+      const eqRingGeo = register(new THREE.TorusGeometry(GLOBE_RADIUS * 1.18, 0.008, 8, 96));
       const eqRingMat = register(
         new THREE.MeshBasicMaterial({
           color: 0x7896ae,
-          transparent: true,
-          opacity: 0.26,
         })
       );
       const eqRing = new THREE.Mesh(eqRingGeo, eqRingMat);
@@ -228,17 +289,13 @@ export function OpeningGlobePage({ onEnter }) {
         let pSize = 1.65 + seed * 1.35;
 
         if (i < 6800) {
-          // Fibonacci Globe Shell with multi-octave continental cluster bias
           const y = 1 - (i / (6800 - 1)) * 2;
           const rAtY = Math.sqrt(Math.max(0, 1 - y * y));
           const theta = goldenAngle * i;
+          const x = Math.cos(theta) * rAtY;
+          const z = Math.sin(theta) * rAtY;
 
-          let x = Math.cos(theta) * rAtY;
-          let z = Math.sin(theta) * rAtY;
-
-          // Subtle topographic modulation so surface clusters feel geographic
-          const wave =
-            Math.sin(x * 4.2 + y * 3.1) * Math.cos(z * 4.5 - y * 2.4) * 0.08;
+          const wave = Math.sin(x * 4.2 + y * 3.1) * Math.cos(z * 4.5 - y * 2.4) * 0.08;
           const radius = GLOBE_RADIUS * (1.0 + wave);
           tempVec.set(x, y, z).normalize().multiplyScalar(radius);
 
@@ -253,7 +310,6 @@ export function OpeningGlobePage({ onEnter }) {
             pColor = colText;
           }
         } else if (i < 7900) {
-          // Threat Hotspot Clusters concentrated on the globe surface
           const hubIdx = i % THREAT_HUBS.length;
           const hub = THREAT_HUBS[hubIdx];
           const spreadAngle = seed * Math.PI * 2;
@@ -272,7 +328,6 @@ export function OpeningGlobePage({ onEnter }) {
           pColor = hubIdx % 3 === 0 ? colCrimson : hubIdx % 2 === 0 ? colAmber : colCitron;
           pSize = 2.2 + seed * 1.4;
         } else {
-          // Meridian & Orbital Trajectory Arcs framing the globe
           const ringIdx = i % 3;
           const angle = ((i - 7900) / 1100) * Math.PI * 2 * 5.0;
           const ringR = GLOBE_RADIUS * (1.08 + (ringIdx === 1 ? 0.1 : 0.03));
@@ -294,7 +349,6 @@ export function OpeningGlobePage({ onEnter }) {
         positions[i3 + 1] = tempVec.y;
         positions[i3 + 2] = tempVec.z;
 
-        // Swirled outward scatter vector for hover + entry burst
         const swirl = new THREE.Vector3(-tempVec.z, tempVec.y * 0.45, tempVec.x).normalize();
         const dir = tempVec
           .clone()
@@ -343,7 +397,6 @@ export function OpeningGlobePage({ onEnter }) {
       const globePoints = new THREE.Points(geometry, pointsMaterial);
       globeGroup.add(globePoints);
 
-      // Invisible hit sphere for crisp raycast hover + click scatter
       const hitSphereGeo = register(new THREE.SphereGeometry(GLOBE_RADIUS * 1.12, 24, 18));
       const hitSphereMat = register(new THREE.MeshBasicMaterial({ visible: false }));
       const hitSphere = new THREE.Mesh(hitSphereGeo, hitSphereMat);
@@ -374,8 +427,7 @@ export function OpeningGlobePage({ onEnter }) {
         raycaster.setFromCamera(pointer, camera);
         const hits = raycaster.intersectObject(hitSphere, false);
         if (hits.length > 0) {
-          const localPt = globeGroup.worldToLocal(hits[0].point.clone());
-          return localPt;
+          return globeGroup.worldToLocal(hits[0].point.clone());
         }
         return null;
       };
@@ -476,6 +528,7 @@ export function OpeningGlobePage({ onEnter }) {
         camera.aspect = w / h;
         camera.position.z = w < 640 ? 7.6 : 5.9;
         camera.updateProjectionMatrix();
+        bgUniforms.uResolution.value.set(w, h);
         renderer.setSize(w, h, false);
       });
       resizeObserver.observe(mountEl);
@@ -511,6 +564,7 @@ export function OpeningGlobePage({ onEnter }) {
         timer.update(now);
         const elapsed = timer.getElapsed();
         uniforms.uTime.value = elapsed;
+        bgUniforms.uTime.value = elapsed;
 
         if (!isDragging && !burstActive) {
           targetRotY += 0.0018;
@@ -536,9 +590,9 @@ export function OpeningGlobePage({ onEnter }) {
         if (burstActive) {
           const bProgress = Math.min(1, (now - burstStart) / 680);
           uniforms.uBurst.value = bProgress;
-          coreMat.opacity = 0.82 * (1 - bProgress);
-          wireMat.opacity = 0.24 * (1 - bProgress);
-          eqRingMat.opacity = 0.26 * (1 - bProgress);
+          coreMesh.visible = bProgress < 0.35;
+          wireMesh.visible = bProgress < 0.45;
+          eqRing.visible = bProgress < 0.45;
           if (bProgress >= 1) {
             disposed = true;
             cancelAnimationFrame(rafId);
@@ -578,19 +632,14 @@ export function OpeningGlobePage({ onEnter }) {
   };
 
   return (
-    <div
-      className={`relative h-[100dvh] w-full overflow-hidden bg-[#101110] text-[#E8E9E4] transition-opacity duration-500 ${
-        entering ? 'opacity-0' : 'opacity-100'
-      }`}
-    >
-      {/* Isolated Full-Viewport WebGL Mount */}
+    <div className="relative h-[100dvh] w-full overflow-hidden tg-studio-bg text-[#E8E9E4]">
+      {/* Full-Viewport Opaque WebGL Mount with Cyber-Topography Studio Backdrop */}
       <div
         ref={canvasMountRef}
         className="absolute inset-0 h-full w-full cursor-crosshair"
         aria-label="Interactive 9,000-particle TRUSTGAP threat intelligence globe"
       />
 
-      {/* Fallback ASCII Sphere if WebGL is unavailable */}
       {!webglReady && (
         <div className="absolute inset-0 flex items-center justify-center p-6">
           <pre className="tg-ascii-surface text-xs text-[#CFD6D2]">
@@ -605,39 +654,38 @@ export function OpeningGlobePage({ onEnter }) {
         </div>
       )}
 
-      {/* Top-Left Minimal ASCII Telemetry HUD (No glass blur over WebGL) */}
-      <div className="pointer-events-none absolute top-5 left-5 z-10 sm:top-7 sm:left-8">
-        <div className="border border-[#343832] bg-[#101110]/90 px-3.5 py-2.5 font-mono-tabular text-[11px] leading-snug">
-          <div className="flex items-center justify-between gap-6 border-b border-[#343832] pb-1.5 text-[#CFD6D2]">
-            <span>GATE // GLOBE_9000</span>
-            <span className="text-[#C8D76A]">{scatterState}</span>
+      {/* Unboxed Top-Left Hairline Coordinate Telemetry */}
+      <div className="pointer-events-none absolute top-5 left-5 z-10 sm:top-7 sm:left-8 font-mono-tabular text-[11px] leading-snug">
+        <div className="flex items-center gap-5 border-b border-[#343832] pb-1.5 text-[#CFD6D2]">
+          <span>GATE // GLOBE_9000</span>
+          <span className="text-[#C8D76A]">{scatterState}</span>
+        </div>
+        <div className="mt-1.5 space-y-0.5 text-[#A1A59D]">
+          <div>PARTICLES : 9,000 VECTORS</div>
+          <div>
+            SECTOR    : {coords.lat}° LAT · {coords.lon}° LON
           </div>
-          <div className="mt-1.5 space-y-0.5 text-[#A1A59D]">
-            <div>PARTICLES : 9,000 VECTORS</div>
-            <div>
-              SECTOR    : {coords.lat}° LAT · {coords.lon}° LON
-            </div>
-            <div className="hidden sm:block text-[#737970]">
-              HOVER TO SCATTER · CLICK TO PULSE · DRAG TO ORBIT
-            </div>
+          <div className="hidden sm:block text-[#737970]">
+            HOVER TO SCATTER · CLICK TO PULSE · DRAG TO ORBIT
           </div>
         </div>
       </div>
 
-      {/* Top-Right Pulse Control */}
+      {/* Top-Right Solid Pulse Action */}
       <div className="absolute top-5 right-5 z-10 flex items-center gap-3 sm:top-7 sm:right-8">
-        <button
-          type="button"
+        <TgButton
+          variant="secondary"
+          size="sm"
+          glyph="::"
           onClick={() => triggerPulseRef.current?.()}
-          className="tg-chamfer-btn border border-[#343832] bg-[#171916] px-3 py-1.5 font-mono-tabular text-[11px] text-[#CFD6D2] hover:border-[#C8D76A] hover:text-[#C8D76A] transition-colors cursor-pointer"
         >
-          PULSE GLOBE
-        </button>
+          Pulse Globe
+        </TgButton>
       </div>
 
-      {/* Bottom Minimal Title & Enter Platform CTA */}
+      {/* Bottom Unboxed Editorial Lockup */}
       <div className="pointer-events-none absolute inset-x-0 bottom-7 z-10 flex flex-col items-center px-5 text-center sm:bottom-10">
-        <div className="pointer-events-auto flex flex-col items-center space-y-4">
+        <div className="pointer-events-auto flex flex-col items-center space-y-3.5">
           <TechnicalLabel tone="silver">
             DIGITAL FORENSICS · ATTACK-CHAIN INTELLIGENCE
           </TechnicalLabel>

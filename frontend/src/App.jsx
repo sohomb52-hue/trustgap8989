@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Menu } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { CyberTopographyBackdrop } from './components/CyberTopographyBackdrop';
 import { LandingNavbar } from './components/landing/LandingNavbar';
 import { SiteFooter } from './components/landing/SiteFooter';
 import { OpeningGlobePage } from './pages/OpeningGlobePage';
@@ -63,7 +64,7 @@ function WorkspaceShell({ initialView = 'overview', initialCaseId = null, onBack
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="rounded-[3px] border border-[#343832] p-1.5 text-[#A1A59D] hover:text-[#E8E9E4] lg:hidden"
+              className="tg-chamfer-btn border border-[#343832] bg-[#101110] p-1.5 text-[#A1A59D] hover:text-[#E8E9E4] lg:hidden cursor-pointer"
               aria-label="Open navigation"
             >
               <Menu className="h-4 w-4" />
@@ -88,50 +89,54 @@ function WorkspaceShell({ initialView = 'overview', initialCaseId = null, onBack
           </div>
         </header>
 
-        <main className="flex-1 p-5 lg:p-6">
-          {activeView === 'overview' && (
-            <OverviewPage
-              onOpenCase={openCase}
-              onNewInvestigation={() => setActiveView('intake')}
-              onOpenSettings={() => setActiveView('settings')}
-            />
-          )}
+        <main className="relative flex-1 overflow-hidden p-5 lg:p-6">
+          <CyberTopographyBackdrop variant="studio" />
 
-          {activeView === 'intake' && (
-            <div className="mx-auto max-w-3xl">
-              <EvidenceIntakePanel
+          <div className="relative z-10">
+            {activeView === 'overview' && (
+              <OverviewPage
+                onOpenCase={openCase}
+                onNewInvestigation={() => setActiveView('intake')}
                 onOpenSettings={() => setActiveView('settings')}
-                onAnalysisFinished={() => setActiveView('cases')}
               />
-            </div>
-          )}
+            )}
 
-          {activeView === 'cases' && (
-            <InvestigationWorkspace
-              initialCaseId={focusedCaseId}
-              onOpenSettings={() => setActiveView('settings')}
-            />
-          )}
+            {activeView === 'intake' && (
+              <div className="mx-auto max-w-3xl">
+                <EvidenceIntakePanel
+                  onOpenSettings={() => setActiveView('settings')}
+                  onAnalysisFinished={() => setActiveView('cases')}
+                />
+              </div>
+            )}
 
-          {activeView === 'intel' && <ThreatIntelPage />}
+            {activeView === 'cases' && (
+              <InvestigationWorkspace
+                initialCaseId={focusedCaseId}
+                onOpenSettings={() => setActiveView('settings')}
+              />
+            )}
 
-          {activeView === 'evidence' && (
-            <EvidenceLibraryPage
-              onOpenCase={openCase}
-              onOpenSettings={() => setActiveView('settings')}
-            />
-          )}
+            {activeView === 'intel' && <ThreatIntelPage />}
 
-          {activeView === 'reports' && (
-            <ReportsPage
-              onOpenCase={openCase}
-              onOpenSettings={() => setActiveView('settings')}
-            />
-          )}
+            {activeView === 'evidence' && (
+              <EvidenceLibraryPage
+                onOpenCase={openCase}
+                onOpenSettings={() => setActiveView('settings')}
+              />
+            )}
 
-          {activeView === 'embed' && <EmbedStudioPage />}
+            {activeView === 'reports' && (
+              <ReportsPage
+                onOpenCase={openCase}
+                onOpenSettings={() => setActiveView('settings')}
+              />
+            )}
 
-          {activeView === 'settings' && <AuthPanel />}
+            {activeView === 'embed' && <EmbedStudioPage />}
+
+            {activeView === 'settings' && <AuthPanel />}
+          </div>
         </main>
       </div>
     </div>

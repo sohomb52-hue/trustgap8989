@@ -131,41 +131,40 @@ export function ReportsPage({ onOpenCase, onOpenSettings }) {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
       {error && <ErrorState message={error} onRetry={loadData} />}
 
-      {/* Generate Report Strip */}
-      <TgFrame className="p-5">
-        <form
-          onSubmit={handleGenerate}
-          className="flex flex-wrap items-end gap-4"
-        >
+      {/* Generate Report Strip — Bottom-Ruled Inputs */}
+      <TgFrame className="py-5">
+        <form onSubmit={handleGenerate} className="flex flex-wrap items-end gap-6">
           <div className="flex-1 min-w-[220px]">
-            <label className="block text-xs font-medium text-[#A1A59D]">
-              Select Investigation
+            <label className="block font-mono-tabular text-[11px] text-[#CFD6D2]">
+              SELECT INVESTIGATION
             </label>
             <select
               value={selectedCaseId}
               onChange={(e) => setSelectedCaseId(e.target.value)}
-              className="mt-1.5 w-full rounded-[2px] border border-[#343832] bg-[#101110] px-3 py-2 text-xs text-[#E8E9E4] focus:border-[#CFD6D2] focus:outline-none"
+              className="tg-underline-input mt-1.5 py-2 text-xs bg-[#101110]"
             >
               {cases.map((c) => (
-                <option key={c.id} value={c.id}>
+                <option key={c.id} value={c.id} className="bg-[#171916]">
                   {c.title}
                 </option>
               ))}
             </select>
           </div>
 
-          <div>
-            <label className="block text-xs font-medium text-[#A1A59D]">Export Format</label>
+          <div className="min-w-[180px]">
+            <label className="block font-mono-tabular text-[11px] text-[#CFD6D2]">
+              EXPORT FORMAT
+            </label>
             <select
               value={selectedFormat}
               onChange={(e) => setSelectedFormat(e.target.value)}
-              className="mt-1.5 rounded-[2px] border border-[#343832] bg-[#101110] px-3 py-2 text-xs text-[#E8E9E4]"
+              className="tg-underline-input mt-1.5 py-2 text-xs bg-[#101110]"
             >
-              <option value="pdf">Binary PDF Brief</option>
-              <option value="json">Structured JSON</option>
+              <option value="pdf" className="bg-[#171916]">Binary PDF Brief</option>
+              <option value="json" className="bg-[#171916]">Structured JSON</option>
             </select>
           </div>
 
@@ -178,7 +177,7 @@ export function ReportsPage({ onOpenCase, onOpenSettings }) {
 
       {/* Reports Ledger */}
       <TgFrame className="overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#343832] px-5 py-3.5">
+        <div className="flex items-center justify-between border-b border-[#343832] py-3.5">
           <div>
             <TechnicalLabel tone="silver">EXPORT ARCHIVE</TechnicalLabel>
             <h2 className="mt-0.5 font-display text-base font-semibold text-[#E8E9E4]">
@@ -188,7 +187,7 @@ export function ReportsPage({ onOpenCase, onOpenSettings }) {
           <button
             type="button"
             onClick={loadData}
-            className="tg-chamfer-btn border border-[#343832] bg-[#101110] p-2 text-[#A1A59D] hover:text-[#CFD6D2] cursor-pointer"
+            className="tg-chamfer-btn border border-[#343832] bg-[#171916] p-2 text-[#A1A59D] hover:text-[#CFD6D2] cursor-pointer"
             aria-label="Refresh reports"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -196,26 +195,26 @@ export function ReportsPage({ onOpenCase, onOpenSettings }) {
         </div>
 
         {reports.length === 0 ? (
-          <div className="p-10 text-center text-xs text-[#737970]">
+          <div className="border-b border-[#343832] py-10 text-center text-xs text-[#737970]">
             No reports generated yet. Select an investigation above to compile a JSON or PDF brief.
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto border-b border-[#343832]">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#343832] bg-[#101110] font-mono-tabular text-[11px] text-[#737970]">
+              <thead className="border-b border-[#343832] font-mono-tabular text-[11px] text-[#737970]">
                 <tr>
-                  <th className="px-4 py-2.5 font-medium">INVESTIGATION NAME</th>
+                  <th className="py-2.5 pr-4 font-medium">INVESTIGATION NAME</th>
                   <th className="px-4 py-2.5 font-medium">DATE</th>
                   <th className="px-4 py-2.5 font-medium">RISK LEVEL</th>
                   <th className="px-4 py-2.5 font-medium">STATUS</th>
                   <th className="px-4 py-2.5 font-medium">FORMAT</th>
-                  <th className="px-4 py-2.5 font-medium text-right">DOWNLOAD</th>
+                  <th className="py-2.5 pl-4 font-medium text-right">DOWNLOAD</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#343832]">
                 {reports.map((rep) => (
-                  <tr key={rep.id} className="hover:bg-[#20231F]/60">
-                    <td className="px-4 py-3">
+                  <tr key={rep.id} className="hover:bg-[#20231F]">
+                    <td className="py-3.5 pr-4">
                       <button
                         type="button"
                         onClick={() => onOpenCase && onOpenCase(rep.investigation_id)}
@@ -224,19 +223,19 @@ export function ReportsPage({ onOpenCase, onOpenSettings }) {
                         {rep.investigation_title}
                       </button>
                     </td>
-                    <td className="px-4 py-3 font-mono-tabular text-[#A1A59D]">
+                    <td className="px-4 py-3.5 font-mono-tabular text-[#A1A59D]">
                       {new Date(rep.created_at).toLocaleDateString()}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3.5">
                       <RiskSummaryLine level={rep.risk_level} />
                     </td>
-                    <td className="px-4 py-3 font-mono-tabular text-[#A1A59D]">
+                    <td className="px-4 py-3.5 font-mono-tabular text-[#A1A59D]">
                       {String(rep.status || '').replace('_', ' ')}
                     </td>
-                    <td className="px-4 py-3 font-mono-tabular uppercase text-[#7896AE]">
+                    <td className="px-4 py-3.5 font-mono-tabular uppercase text-[#7896AE]">
                       {rep.format}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="py-3.5 pl-4 text-right">
                       <TgButton
                         variant="secondary"
                         size="sm"

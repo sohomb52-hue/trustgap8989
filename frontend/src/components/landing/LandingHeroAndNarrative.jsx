@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
+import { CyberTopographyBackdrop } from '../CyberTopographyBackdrop';
 import { TechnicalLabel, TgButton, TgFrame } from '../ui';
 
 const HERO_HEADLINE_WORDS = ['Every', 'scam', 'leaves', 'a', 'trail.'];
@@ -158,10 +159,11 @@ export function HeroSection({ onStartInvestigation, onExplorePlatform }) {
     <section
       id="platform"
       onMouseMove={handlePointerMove}
-      className="relative border-b border-[#343832] bg-[#101110] tg-grid-bg overflow-hidden"
+      className="relative border-b border-[#343832] overflow-hidden"
     >
-      <div className="mx-auto grid min-h-[calc(100vh-58px)] max-w-[1360px] grid-cols-1 items-center gap-10 px-5 py-12 lg:grid-cols-12 lg:px-8 lg:py-16">
-        {/* Left Editorial Narrative */}
+      <CyberTopographyBackdrop variant="studio" />
+
+      <div className="relative z-10 mx-auto grid min-h-[calc(100vh-58px)] max-w-[1360px] grid-cols-1 items-center gap-10 px-5 py-12 lg:grid-cols-12 lg:px-8 lg:py-16">
         <div className="lg:col-span-6 space-y-6">
           <TechnicalLabel tone="silver">
             DIGITAL FORENSICS · SOCIAL-ENGINEERING INTELLIGENCE
@@ -207,8 +209,7 @@ export function HeroSection({ onStartInvestigation, onExplorePlatform }) {
             </TgButton>
           </motion.div>
 
-          {/* Titanium Silver Architectural Spec Strip */}
-          <div className="grid grid-cols-3 gap-4 border-t border-[#CFD6D2]/25 pt-6 max-w-lg">
+          <div className="grid grid-cols-3 gap-4 border-t border-[#343832] pt-6 max-w-lg">
             <div>
               <div className="font-mono-tabular text-[11px] text-[#737970]">ARTIFACTS</div>
               <div className="mt-1 font-display text-sm font-medium text-[#CFD6D2]">
@@ -230,16 +231,14 @@ export function HeroSection({ onStartInvestigation, onExplorePlatform }) {
           </div>
         </div>
 
-        {/* Right Interactive Cybersecurity ASCII Matrix */}
         <div className="lg:col-span-6">
-          <TgFrame tone="default" className="p-4 sm:p-5">
-            {/* Matrix Top Bar + Interactive Stage Selector */}
+          <TgFrame tone="default" className="pt-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#343832] pb-3">
               <div className="font-mono-tabular text-[11px] tracking-[0.06em] text-[#CFD6D2]">
                 ATTACK CHAIN ASCII MATRIX
               </div>
               <div
-                className="flex flex-wrap gap-1 border border-[#343832] bg-[#101110] p-0.5"
+                className="flex flex-wrap gap-4"
                 role="tablist"
                 aria-label="Inspect attack chain stage"
               >
@@ -252,10 +251,10 @@ export function HeroSection({ onStartInvestigation, onExplorePlatform }) {
                       role="tab"
                       aria-selected={selected}
                       onClick={() => setActiveStageIdx(idx)}
-                      className={`px-2 py-1 font-mono-tabular text-[10px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                      className={`border-b-2 pb-1 font-mono-tabular text-[10px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
                         selected
-                          ? 'bg-[#CFD6D2] text-[#101110] font-semibold'
-                          : 'text-[#A1A59D] hover:text-[#E8E9E4]'
+                          ? 'border-[#C8D76A] text-[#C8D76A] font-semibold'
+                          : 'border-transparent text-[#A1A59D] hover:text-[#E8E9E4]'
                       }`}
                     >
                       {st.tab}
@@ -265,10 +264,9 @@ export function HeroSection({ onStartInvestigation, onExplorePlatform }) {
               </div>
             </div>
 
-            {/* Interactive ASCII Schematic Viewport */}
             <motion.div
               style={prefersReduced ? undefined : { x: sx, y: sy }}
-              className="mt-3 border border-[#343832] bg-[#101110] p-4 overflow-x-auto"
+              className="border-b border-[#343832] pb-4 overflow-x-auto"
             >
               <div className="tg-ascii-surface min-w-[490px] text-[11.5px] sm:text-xs select-none">
                 <div className="text-[#737970]">
@@ -281,7 +279,6 @@ export function HeroSection({ onStartInvestigation, onExplorePlatform }) {
                   {`├────────────────────────────────────────────────────────────────┤`}
                 </div>
 
-                {/* Row 1: Node 01 -> Node 02 */}
                 <div className="flex items-center whitespace-pre">
                   <span className="text-[#343832]">{`│  `}</span>
                   <button
@@ -398,14 +395,9 @@ export function HeroSection({ onStartInvestigation, onExplorePlatform }) {
                   <span className="text-[#343832]">{`  │`}</span>
                 </div>
 
-                {/* Vertical Connectors */}
                 <div className="whitespace-pre">
                   <span className="text-[#343832]">{`│             `}</span>
-                  <span
-                    className={
-                      activeStageIdx === 3 ? 'text-[#C8D76A]' : 'text-[#343832]'
-                    }
-                  >
+                  <span className={activeStageIdx === 3 ? 'text-[#C8D76A]' : 'text-[#343832]'}>
                     {`│`}
                   </span>
                   <span className="text-[#A1A59D]">{`  [EMAIL DIFF]       `}</span>
@@ -422,7 +414,6 @@ export function HeroSection({ onStartInvestigation, onExplorePlatform }) {
                   <span className="text-[#343832]">{`│`}</span>
                 </div>
 
-                {/* Row 2: Brand Impersonation -> QR Payment URI */}
                 <div className="flex items-center whitespace-pre">
                   <span className="text-[#343832]">{`│  `}</span>
                   <button
@@ -537,14 +528,13 @@ export function HeroSection({ onStartInvestigation, onExplorePlatform }) {
               </div>
             </motion.div>
 
-            {/* Live Stage Readout Footer */}
-            <div className="mt-3 border border-[#343832] bg-[#101110] p-3.5 space-y-1.5">
+            <div className="space-y-2 border-l-2 border-[#C8D76A] pl-4">
               <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[11px]">
                 <span style={{ color: activeMatrix.accent }}>{activeMatrix.nodeTitle}</span>
                 <span className="text-[#CFD6D2]">{activeMatrix.provenance}</span>
               </div>
               <p className="text-xs leading-relaxed text-[#A1A59D]">{activeMatrix.summary}</p>
-              <div className="border-t border-[#343832] pt-1.5 font-mono-tabular text-[11px] text-[#737970]">
+              <div className="pt-1 font-mono-tabular text-[11px] text-[#737970]">
                 {activeMatrix.telemetry}
               </div>
             </div>
@@ -576,19 +566,19 @@ export function ProblemScrollSection() {
     <section
       id="investigations-narrative"
       ref={containerRef}
-      className="border-b border-[#343832] bg-[#171916] py-20 lg:py-28"
+      className="relative border-b border-[#343832] tg-studio-alt py-20 lg:py-28"
     >
       <div className="mx-auto max-w-[1360px] px-5 lg:px-8">
-        <div className="max-w-3xl">
-          <TechnicalLabel tone="silver">02 · ANATOMY OF SOCIAL ENGINEERING</TechnicalLabel>
+        <div className="max-w-3xl border-b border-[#343832] pb-8">
+          <TechnicalLabel tone="silver">04 · ANATOMY OF SOCIAL ENGINEERING</TechnicalLabel>
           <h2 className="mt-3 font-display text-3xl font-semibold text-[#E8E9E4] sm:text-4xl lg:text-[42px] [text-wrap:balance]">
             The attack rarely starts where the damage happens.
           </h2>
         </div>
 
         <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
-          {/* Left Sequential Narrative */}
-          <div className="lg:col-span-6 space-y-3.5">
+          {/* Left Sequential Narrative — Open Hairline List */}
+          <div className="lg:col-span-6 divide-y divide-[#343832] border-t border-b border-[#343832]">
             {PROBLEM_STAGES.map((stage, idx) => {
               const isActive = idx === activeStage;
               return (
@@ -596,93 +586,91 @@ export function ProblemScrollSection() {
                   key={stage.step}
                   type="button"
                   onClick={() => setActiveStage(idx)}
-                  className="block w-full text-left cursor-pointer"
+                  className={`block w-full py-5 pr-4 text-left transition-colors cursor-pointer border-l-2 ${
+                    isActive
+                      ? 'border-l-[#C8D76A] bg-[#20231F] pl-4'
+                      : 'border-l-transparent pl-3 hover:border-l-[#CFD6D2]'
+                  }`}
                 >
-                  <TgFrame
-                    interactive
-                    active={isActive}
-                    tone={isActive ? 'elevated' : 'dark'}
-                    className="px-5 py-4"
-                  >
-                    <div className="flex items-baseline gap-4">
-                      <span
-                        className={`font-mono-tabular text-xs font-semibold ${
-                          isActive ? 'text-[#C8D76A]' : 'text-[#CFD6D2]/60'
-                        }`}
-                      >
-                        {stage.step}
-                      </span>
-                      <div>
-                        <h3 className="font-display text-lg font-medium text-[#E8E9E4]">
-                          {stage.title}
-                        </h3>
-                        <p className="mt-1 text-sm text-[#A1A59D]">{stage.detail}</p>
-                      </div>
+                  <div className="flex items-baseline gap-4">
+                    <span
+                      className={`font-mono-tabular text-xs font-semibold ${
+                        isActive ? 'text-[#C8D76A]' : 'text-[#737970]'
+                      }`}
+                    >
+                      {stage.step}
+                    </span>
+                    <div>
+                      <h3 className="font-display text-lg font-medium text-[#E8E9E4]">
+                        {stage.title}
+                      </h3>
+                      <p className="mt-1 text-sm text-[#A1A59D]">{stage.detail}</p>
                     </div>
-                  </TgFrame>
+                  </div>
                 </button>
               );
             })}
           </div>
 
-          {/* Right Sticky Forensic Evidence Dossier */}
-          <div className="lg:col-span-6 lg:sticky lg:top-24">
-            <TgFrame tone="dark" className="p-6">
-              <div className="flex items-center justify-between border-b border-[#343832] pb-3">
-                <span
-                  className="font-mono-tabular text-xs font-semibold"
-                  style={{ color: current.accent }}
+          {/* Right Sticky Unboxed Forensic Readout */}
+          <div className="lg:col-span-6 lg:sticky lg:top-24 lg:border-l lg:border-[#343832] lg:pl-10 space-y-6">
+            <div className="flex items-center justify-between border-b border-[#343832] pb-3">
+              <span
+                className="font-mono-tabular text-xs font-semibold"
+                style={{ color: current.accent }}
+              >
+                STAGE {current.step} · {current.artifactType}
+              </span>
+              <span className="font-mono-tabular text-xs text-[#CFD6D2]">
+                SEQUENCE {activeStage + 1} / 5
+              </span>
+            </div>
+
+            <div className="space-y-5">
+              <div>
+                <div className="font-mono-tabular text-[11px] text-[#737970]">
+                  OBSERVED ARTIFACT EXCERPT
+                </div>
+                <div
+                  className="mt-2 border-l-2 py-1 pl-4 font-mono-tabular text-xs sm:text-sm text-[#E8E9E4]"
+                  style={{ borderLeftColor: current.accent }}
                 >
-                  STAGE {current.step} · {current.artifactType}
-                </span>
-                <span className="font-mono-tabular text-xs text-[#CFD6D2]">
-                  SEQUENCE {activeStage + 1} / 5
-                </span>
-              </div>
-
-              <div className="mt-5 space-y-5">
-                <div>
-                  <div className="font-mono-tabular text-[11px] text-[#737970]">
-                    OBSERVED ARTIFACT EXCERPT
-                  </div>
-                  <div className="mt-2 border border-[#343832] bg-[#171916] p-4 font-mono-tabular text-xs sm:text-sm text-[#E8E9E4]">
-                    {current.excerpt}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="font-mono-tabular text-[11px] text-[#737970]">
-                    ASCII FORENSIC EXTRACTION
-                  </div>
-                  <pre className="tg-ascii-surface mt-2 overflow-x-auto border border-[#343832] bg-[#171916] p-3.5 text-[11px] text-[#CFD6D2]">
-                    {current.asciiTrace.join('\n')}
-                  </pre>
-                </div>
-
-                <div>
-                  <div className="font-mono-tabular text-[11px] text-[#737970]">
-                    EXTRACTED SIGNAL
-                  </div>
-                  <div className="mt-1.5 text-sm font-medium text-[#C8D76A]">
-                    {current.signal}
-                  </div>
-                </div>
-
-                <div className="pt-1">
-                  <div className="grid grid-cols-5 gap-1.5">
-                    {PROBLEM_STAGES.map((st, idx) => (
-                      <div
-                        key={st.step}
-                        className="h-1"
-                        style={{
-                          backgroundColor: idx <= activeStage ? current.accent : '#343832',
-                        }}
-                      />
-                    ))}
-                  </div>
+                  {current.excerpt}
                 </div>
               </div>
-            </TgFrame>
+
+              <div className="border-t border-b border-[#343832] py-4">
+                <div className="font-mono-tabular text-[11px] text-[#737970]">
+                  ASCII FORENSIC EXTRACTION
+                </div>
+                <pre className="tg-ascii-surface mt-2 overflow-x-auto text-[11px] text-[#CFD6D2]">
+                  {current.asciiTrace.join('\n')}
+                </pre>
+              </div>
+
+              <div>
+                <div className="font-mono-tabular text-[11px] text-[#737970]">
+                  EXTRACTED SIGNAL
+                </div>
+                <div className="mt-1.5 text-sm font-medium text-[#C8D76A]">
+                  {current.signal}
+                </div>
+              </div>
+
+              <div className="pt-1">
+                <div className="grid grid-cols-5 gap-1.5">
+                  {PROBLEM_STAGES.map((st, idx) => (
+                    <div
+                      key={st.step}
+                      className="h-1"
+                      style={{
+                        backgroundColor: idx <= activeStage ? current.accent : '#343832',
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -700,10 +688,15 @@ export function DifferenceScrollSection() {
   const lineProgress = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
   return (
-    <section ref={ref} className="border-b border-[#343832] bg-[#101110] py-20 lg:py-28">
-      <div className="mx-auto max-w-[1360px] px-5 lg:px-8">
-        <div className="max-w-3xl">
-          <TechnicalLabel tone="silver">03 · CORRELATION OVER ISOLATION</TechnicalLabel>
+    <section
+      ref={ref}
+      className="relative border-b border-[#343832] overflow-hidden py-20 lg:py-28"
+    >
+      <CyberTopographyBackdrop variant="studio" />
+
+      <div className="relative z-10 mx-auto max-w-[1360px] px-5 lg:px-8">
+        <div className="max-w-3xl border-b border-[#343832] pb-8">
+          <TechnicalLabel tone="silver">05 · CORRELATION OVER ISOLATION</TechnicalLabel>
           <h2 className="mt-3 font-display text-3xl font-semibold text-[#E8E9E4] sm:text-4xl lg:text-[42px] [text-wrap:balance]">
             One suspicious message is only part of the story.
           </h2>
@@ -714,13 +707,13 @@ export function DifferenceScrollSection() {
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Left: Independent Evidence Items */}
-          <TgFrame className="lg:col-span-5 p-6">
+        <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-12">
+          {/* Left: Independent Evidence Items — Open Hairline Ledger */}
+          <div className="lg:col-span-5 space-y-5">
             <div className="font-mono-tabular text-xs text-[#CFD6D2]">
               ISOLATED ANALYSIS · UNCONNECTED
             </div>
-            <div className="mt-5 space-y-3">
+            <div className="divide-y divide-[#343832] border-t border-b border-[#343832]">
               {[
                 { kind: 'SMS', text: 'Recruiter outreach · Indeterminate alone' },
                 { kind: 'URL', text: 'portal-verify.example · Valid TLS cert' },
@@ -729,23 +722,23 @@ export function DifferenceScrollSection() {
               ].map((item) => (
                 <div
                   key={item.kind}
-                  className="flex items-center justify-between border border-[#343832] bg-[#101110] px-4 py-3 text-xs"
+                  className="flex items-center justify-between gap-4 py-4 text-xs"
                 >
-                  <span className="font-mono-tabular text-[#CFD6D2]">{item.kind}</span>
-                  <span className="text-[#737970]">{item.text}</span>
+                  <span className="font-mono-tabular font-semibold text-[#CFD6D2]">{item.kind}</span>
+                  <span className="text-[#A1A59D] text-right">{item.text}</span>
                 </div>
               ))}
             </div>
-          </TgFrame>
+          </div>
 
           {/* Right: Connected Investigation Graph with SVG Line Drawing */}
-          <TgFrame className="lg:col-span-7 p-6">
+          <div className="lg:col-span-7 lg:border-l lg:border-[#343832] lg:pl-10 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
               <span className="text-[#C8D76A]">CONNECTED INVESTIGATION GRAPH</span>
               <span className="text-[#CFD6D2]">SOLID: VERIFIED · DASHED: INFERRED</span>
             </div>
 
-            <div className="mt-4 bg-[#101110] border border-[#343832] p-2">
+            <div className="border-t border-b border-[#343832] bg-[#171916] py-3">
               <svg
                 viewBox="0 0 600 260"
                 className="w-full h-auto"
@@ -802,7 +795,7 @@ export function DifferenceScrollSection() {
                       width={n.w}
                       height={n.h}
                       rx="2"
-                      fill="#171916"
+                      fill="#101110"
                       stroke={n.stroke}
                       strokeWidth="1.2"
                     />
@@ -828,7 +821,7 @@ export function DifferenceScrollSection() {
                 ))}
               </svg>
             </div>
-          </TgFrame>
+          </div>
         </div>
       </div>
     </section>
