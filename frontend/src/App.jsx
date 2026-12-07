@@ -206,6 +206,7 @@ function TrustgapRouter() {
 
         {route === 'case-detail' && (
           <CaseStudyDetailPage
+            key={activeCaseSlug}
             slug={activeCaseSlug}
             onBackToCases={() => navigatePublic('cases')}
             onSelectCaseStudy={openCaseStudy}

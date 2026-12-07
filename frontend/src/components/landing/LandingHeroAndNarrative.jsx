@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
+import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import { TechnicalLabel, TgButton, TgFrame } from '../ui';
 
 const HERO_HEADLINE_WORDS = ['Every', 'scam', 'leaves', 'a', 'trail.'];
@@ -563,7 +563,7 @@ export function ProblemScrollSection() {
     offset: ['start center', 'end center'],
   });
 
-  scrollYProgress.on('change', (latest) => {
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
     const idx = Math.min(4, Math.max(0, Math.floor(latest * 5)));
     if (idx !== activeStage) {
       setActiveStage(idx);
