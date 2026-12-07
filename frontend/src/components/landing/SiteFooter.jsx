@@ -63,6 +63,13 @@ export function SiteFooter({ onNavigate, onLaunchApp }) {
               >
                 @trustgap/embed Studio -&gt;
               </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('gate')}
+                className="hover:text-[#CFD6D2] transition-colors cursor-pointer"
+              >
+                9,000-Particle Globe Gate -&gt;
+              </button>
             </div>
           </div>
         </div>

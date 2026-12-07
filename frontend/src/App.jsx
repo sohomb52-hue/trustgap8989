@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Menu } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { LandingNavbar } from './components/landing/LandingNavbar';
 import { SiteFooter } from './components/landing/SiteFooter';
+import { OpeningGlobePage } from './pages/OpeningGlobePage';
 import { LandingPage } from './pages/LandingPage';
 import { CasesIndexPage, CaseStudyDetailPage } from './pages/CaseStudiesPages';
 import { CapabilitiesPage, AboutArchitecturePage } from './pages/CapabilitiesAndAboutPages';
@@ -139,15 +140,20 @@ function WorkspaceShell({ initialView = 'overview', initialCaseId = null, onBack
 
 function TrustgapRouter() {
   const { setSandboxMode } = useAuth();
-  const [route, setRoute] = useState('home'); // 'home' | 'cases' | 'case-detail' | 'capabilities' | 'about' | 'docs' | 'brief' | 'app'
+  const [route, setRoute] = useState('gate'); // 'gate' | 'home' | 'cases' | 'case-detail' | 'capabilities' | 'about' | 'docs' | 'brief' | 'app'
   const [activeCaseSlug, setActiveCaseSlug] = useState(CASE_DOSSIERS[0].slug);
   const [appInitialView, setAppInitialView] = useState('overview');
   const [appInitialCaseId, setAppInitialCaseId] = useState(null);
 
-  const navigatePublic = (nextRoute) => {
+  const navigatePublic = useCallback((nextRoute) => {
     setRoute(nextRoute);
     window.scrollTo({ top: 0 });
-  };
+  }, []);
+
+  const handleEnterSite = useCallback(() => {
+    setRoute('home');
+    window.scrollTo({ top: 0 });
+  }, []);
 
   const openCaseStudy = (slug) => {
     setActiveCaseSlug(slug);
@@ -166,6 +172,10 @@ function TrustgapRouter() {
     setSandboxMode(true);
     launchApp('cases', sandboxCaseId);
   };
+
+  if (route === 'gate') {
+    return <OpeningGlobePage onEnter={handleEnterSite} />;
+  }
 
   if (route === 'app') {
     return (
