@@ -1,8 +1,7 @@
 use crate::config::AppConfig;
 use crate::errors::AppResult;
 use crate::intelligence::{
-    inspect_tls_certificate, query_dns_records, query_google_safe_browsing, query_rdap,
-    query_urlhaus, query_virustotal_url,
+    inspect_tls_certificate, query_dns_records, query_rdap,
 };
 use crate::models::{IndicatorFinding, IndicatorType, ProviderCheckResult};
 use crate::security::{is_prohibited_ip, resolve_and_validate_url, validate_http_url_syntax};
@@ -206,22 +205,6 @@ pub async fn analyze_url_target(
         structural_signals.push("RDAP shows domain was registered less than 30 days ago.".to_string());
     }
     provider_checks.push(rdap_res);
-
-    let gsb_res = query_google_safe_browsing(pool, config, http_client, target.parsed.as_str()).await;
-    let vt_res = query_virustotal_url(pool, config, http_client, target.parsed.as_str()).await;
-    let uh_res = query_urlhaus(pool, config, http_client, target.parsed.as_str()).await;
-
-    for check in [&gsb_res, &vt_res, &uh_res] {
-        if matches!(check.availability, crate::models::ProviderAvailability::Unavailable) {
-            limitations.push(format!(
-                "Provider '{}' unavailable: check API key or upstream connectivity.",
-                check.provider_name
-            ));
-        }
-    }
-    provider_checks.push(gsb_res);
-    provider_checks.push(vt_res);
-    provider_checks.push(uh_res);
 
     Ok(UrlAnalysisOutput {
         normalized_url: target.parsed.as_str().to_string(),

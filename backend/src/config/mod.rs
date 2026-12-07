@@ -16,11 +16,6 @@ pub struct AppConfig {
     pub evidence_retention_days: i64,
     pub login_rate_limit_max: u32,
     pub login_rate_limit_window_secs: u64,
-    pub google_safe_browsing_api_key: Option<String>,
-    pub virustotal_api_key: Option<String>,
-    pub urlhaus_auth_key: Option<String>,
-    pub gemini_api_key: Option<String>,
-    pub gemini_model: String,
     pub tesseract_cmd: String,
     pub storage_dir: String,
 }
@@ -103,12 +98,6 @@ impl AppConfig {
             evidence_retention_days,
             login_rate_limit_max,
             login_rate_limit_window_secs,
-            google_safe_browsing_api_key: optional_non_empty("GOOGLE_SAFE_BROWSING_API_KEY"),
-            virustotal_api_key: optional_non_empty("VIRUSTOTAL_API_KEY"),
-            urlhaus_auth_key: optional_non_empty("URLHAUS_AUTH_KEY"),
-            gemini_api_key: optional_non_empty("GEMINI_API_KEY"),
-            gemini_model: env::var("GEMINI_MODEL")
-                .unwrap_or_else(|_| "gemini-4-hydrogen".to_string()),
             tesseract_cmd: env::var("TESSERACT_CMD").unwrap_or_else(|_| "tesseract".to_string()),
             storage_dir: env::var("STORAGE_DIR").unwrap_or_else(|_| "./data/evidence".to_string()),
         })
