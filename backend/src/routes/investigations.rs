@@ -1,0 +1,581 @@
+use crate::correlation::load_correlation_graph;
+use crate::errors::{AppError, AppResult};
+use crate::middleware::{extract_client_ip, AppState, AuthContext};
+use crate::models::{
+    AddEvidenceRequest, AddNoteRequest, CreateInvestigationRequest, EvidenceRecord,
+    InvestigationSummary, PaginationQuery, UpdateInvestigationRequest,
+};
+use crate::security::write_audit_log;
+use crate::services::reporting::{build_investigation_json_report, render_pdf_report};
+use axum::{
+    extract::{Path, Query, State},
+    http::{header, HeaderMap, StatusCode},
+    response::IntoResponse,
+    Json,
+};
+use chrono::{Duration, Utc};
+use serde::Deserialize;
+use serde_json::json;
+use sqlx::{PgPool, Row};
+use uuid::Uuid;
+use validator::Validate;
+
+pub async fn verify_investigation_access(
+    pool: &PgPool,
+    auth: &AuthContext,
+    investigation_id: Uuid,
+) -> AppResult<InvestigationSummary> {
+    let row = sqlx::query(
+        r#"
+        SELECT id, owner_id, title, description, status, overall_risk_level,
+               overall_risk_score, confidence_level, risk_summary, tags, created_at, updated_at
+        FROM investigations
+        WHERE id = $1
+        "#,
+    )
+    .bind(investigation_id)
+    .fetch_optional(pool)
+    .await?
+    .ok_or_else(|| AppError::NotFound("Investigation not found".to_string()))?;
+
+    let owner_id: Uuid = row.get("owner_id");
+    if owner_id != auth.user.id && !auth.user.role.can_access_all_investigations() {
+        return Err(AppError::Forbidden(
+            "You do not have permission to access this investigation".to_string(),
+        ));
+    }
+
+    Ok(InvestigationSummary {
+        id: row.get("id"),
+        owner_id,
+        title: row.get("title"),
+        description: row.get("description"),
+        status: row.get("status"),
+        overall_risk_level: row.get("overall_risk_level"),
+        overall_risk_score: row.get("overall_risk_score"),
+        confidence_level: row.get("confidence_level"),
+        risk_summary: row.get("risk_summary"),
+        tags: row.get("tags"),
+        created_at: row.get("created_at"),
+        updated_at: row.get("updated_at"),
+    })
+}
+
+pub async fn create_investigation(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    auth: AuthContext,
+    Json(payload): Json<CreateInvestigationRequest>,
+) -> AppResult<impl IntoResponse> {
+    payload
+        .validate()
+        .map_err(|e| AppError::Validation(e.to_string()))?;
+
+    let tags: Vec<String> = payload
+        .tags
+        .unwrap_or_default()
+        .into_iter()
+        .map(|t| t.trim().to_string())
+        .filter(|t| !t.is_empty())
+        .take(15)
+        .collect();
+
+    let retention_expires_at = Utc::now() + Duration::days(state.config.evidence_retention_days);
+
+    let row = sqlx::query(
+        r#"
+        INSERT INTO investigations (owner_id, title, description, tags, retention_expires_at)
+        VALUES ($1, $2, $3, $4, $5)
+        RETURNING id, owner_id, title, description, status, overall_risk_level,
+                  overall_risk_score, confidence_level, risk_summary, tags, created_at, updated_at
+        "#,
+    )
+    .bind(auth.user.id)
+    .bind(payload.title.trim())
+    .bind(payload.description.unwrap_or_default().trim())
+    .bind(&tags)
+    .bind(retention_expires_at)
+    .fetch_one(&state.db)
+    .await?;
+
+    let inv_id: Uuid = row.get("id");
+    sqlx::query(
+        "INSERT INTO investigation_timeline (investigation_id, actor_id, event_type, title, description, provenance) VALUES ($1, $2, 'case_created', 'Investigation Opened', 'Case initialized by user.', 'user_provided')",
+    )
+    .bind(inv_id)
+    .bind(auth.user.id)
+    .execute(&state.db)
+    .await?;
+
+    let ip = extract_client_ip(&headers);
+    write_audit_log(
+        &state.db,
+        Some(auth.user.id),
+        "investigation.create",
+        "investigation",
+        Some(inv_id),
+        "success",
+        ip.as_deref(),
+        json!({}),
+    )
+    .await;
+
+    Ok((
+        StatusCode::CREATED,
+        Json(InvestigationSummary {
+            id: inv_id,
+            owner_id: row.get("owner_id"),
+            title: row.get("title"),
+            description: row.get("description"),
+            status: row.get("status"),
+            overall_risk_level: row.get("overall_risk_level"),
+            overall_risk_score: row.get("overall_risk_score"),
+            confidence_level: row.get("confidence_level"),
+            risk_summary: row.get("risk_summary"),
+            tags: row.get("tags"),
+            created_at: row.get("created_at"),
+            updated_at: row.get("updated_at"),
+        }),
+    ))
+}
+
+pub async fn list_investigations(
+    State(state): State<AppState>,
+    auth: AuthContext,
+    Query(query): Query<PaginationQuery>,
+) -> AppResult<Json<serde_json::Value>> {
+    let page = query.page.unwrap_or(1).max(1);
+    let per_page = query.per_page.unwrap_or(20).clamp(1, 100);
+    let offset = (page - 1) * per_page;
+
+    let rows = if auth.user.role.can_access_all_investigations() {
+        sqlx::query(
+            r#"
+            SELECT id, owner_id, title, description, status, overall_risk_level,
+                   overall_risk_score, confidence_level, risk_summary, tags, created_at, updated_at
+            FROM investigations
+            WHERE ($1::text IS NULL OR status = $1)
+            ORDER BY updated_at DESC
+            LIMIT $2 OFFSET $3
+            "#,
+        )
+        .bind(&query.status)
+        .bind(per_page)
+        .bind(offset)
+        .fetch_all(&state.db)
+        .await?
+    } else {
+        sqlx::query(
+            r#"
+            SELECT id, owner_id, title, description, status, overall_risk_level,
+                   overall_risk_score, confidence_level, risk_summary, tags, created_at, updated_at
+            FROM investigations
+            WHERE owner_id = $1
+              AND ($2::text IS NULL OR status = $2)
+            ORDER BY updated_at DESC
+            LIMIT $3 OFFSET $4
+            "#,
+        )
+        .bind(auth.user.id)
+        .bind(&query.status)
+        .bind(per_page)
+        .bind(offset)
+        .fetch_all(&state.db)
+        .await?
+    };
+
+    let items: Vec<InvestigationSummary> = rows
+        .into_iter()
+        .map(|row| InvestigationSummary {
+            id: row.get("id"),
+            owner_id: row.get("owner_id"),
+            title: row.get("title"),
+            description: row.get("description"),
+            status: row.get("status"),
+            overall_risk_level: row.get("overall_risk_level"),
+            overall_risk_score: row.get("overall_risk_score"),
+            confidence_level: row.get("confidence_level"),
+            risk_summary: row.get("risk_summary"),
+            tags: row.get("tags"),
+            created_at: row.get("created_at"),
+            updated_at: row.get("updated_at"),
+        })
+        .collect();
+
+    Ok(Json(json!({
+        "items": items,
+        "page": page,
+        "per_page": per_page,
+    })))
+}
+
+pub async fn get_investigation(
+    State(state): State<AppState>,
+    auth: AuthContext,
+    Path(id): Path<Uuid>,
+) -> AppResult<Json<InvestigationSummary>> {
+    let summary = verify_investigation_access(&state.db, &auth, id).await?;
+    Ok(Json(summary))
+}
+
+pub async fn update_investigation(
+    State(state): State<AppState>,
+    auth: AuthContext,
+    Path(id): Path<Uuid>,
+    Json(payload): Json<UpdateInvestigationRequest>,
+) -> AppResult<Json<InvestigationSummary>> {
+    payload
+        .validate()
+        .map_err(|e| AppError::Validation(e.to_string()))?;
+    let _ = verify_investigation_access(&state.db, &auth, id).await?;
+
+    let status_str = payload.status.map(|s| s.as_str().to_string());
+    let row = sqlx::query(
+        r#"
+        UPDATE investigations
+        SET title = COALESCE($2, title),
+            description = COALESCE($3, description),
+            status = COALESCE($4, status),
+            tags = COALESCE($5, tags),
+            updated_at = NOW()
+        WHERE id = $1
+        RETURNING id, owner_id, title, description, status, overall_risk_level,
+                  overall_risk_score, confidence_level, risk_summary, tags, created_at, updated_at
+        "#,
+    )
+    .bind(id)
+    .bind(payload.title.map(|t| t.trim().to_string()))
+    .bind(payload.description.map(|d| d.trim().to_string()))
+    .bind(status_str)
+    .bind(payload.tags)
+    .fetch_one(&state.db)
+    .await?;
+
+    Ok(Json(InvestigationSummary {
+        id: row.get("id"),
+        owner_id: row.get("owner_id"),
+        title: row.get("title"),
+        description: row.get("description"),
+        status: row.get("status"),
+        overall_risk_level: row.get("overall_risk_level"),
+        overall_risk_score: row.get("overall_risk_score"),
+        confidence_level: row.get("confidence_level"),
+        risk_summary: row.get("risk_summary"),
+        tags: row.get("tags"),
+        created_at: row.get("created_at"),
+        updated_at: row.get("updated_at"),
+    }))
+}
+
+pub async fn delete_investigation(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    auth: AuthContext,
+    Path(id): Path<Uuid>,
+) -> AppResult<Json<serde_json::Value>> {
+    let existing = verify_investigation_access(&state.db, &auth, id).await?;
+    if existing.owner_id != auth.user.id && auth.user.role != crate::models::UserRole::Admin {
+        return Err(AppError::Forbidden(
+            "Only the investigation owner or administrator can delete a case".to_string(),
+        ));
+    }
+
+    sqlx::query("DELETE FROM investigations WHERE id = $1")
+        .bind(id)
+        .execute(&state.db)
+        .await?;
+
+    let ip = extract_client_ip(&headers);
+    write_audit_log(
+        &state.db,
+        Some(auth.user.id),
+        "investigation.delete",
+        "investigation",
+        Some(id),
+        "success",
+        ip.as_deref(),
+        json!({}),
+    )
+    .await;
+
+    Ok(Json(json!({ "deleted": true, "id": id })))
+}
+
+pub async fn add_evidence(
+    State(state): State<AppState>,
+    auth: AuthContext,
+    Path(investigation_id): Path<Uuid>,
+    Json(payload): Json<AddEvidenceRequest>,
+) -> AppResult<impl IntoResponse> {
+    payload
+        .validate()
+        .map_err(|e| AppError::Validation(e.to_string()))?;
+    let _ = verify_investigation_access(&state.db, &auth, investigation_id).await?;
+
+    let row = sqlx::query(
+        r#"
+        INSERT INTO evidence (investigation_id, submitted_by, evidence_type, source_label, raw_content, provenance)
+        VALUES ($1, $2, $3, $4, $5, 'user_provided')
+        RETURNING id, investigation_id, submitted_by, evidence_type, source_label, raw_content,
+                  file_name, verified_mime_type, file_size_bytes, file_sha256, provenance, metadata, created_at
+        "#,
+    )
+    .bind(investigation_id)
+    .bind(auth.user.id)
+    .bind(payload.evidence_type.as_str())
+    .bind(payload.source_label.unwrap_or_default().trim())
+    .bind(&payload.content)
+    .fetch_one(&state.db)
+    .await?;
+
+    let ev_id: Uuid = row.get("id");
+    sqlx::query(
+        "INSERT INTO investigation_timeline (investigation_id, actor_id, event_type, title, description, provenance) VALUES ($1, $2, 'evidence_added', 'Evidence Submitted', $3, 'user_provided')",
+    )
+    .bind(investigation_id)
+    .bind(auth.user.id)
+    .bind(format!("Added {} evidence item.", payload.evidence_type.as_str()))
+    .execute(&state.db)
+    .await?;
+
+    Ok((
+        StatusCode::CREATED,
+        Json(EvidenceRecord {
+            id: ev_id,
+            investigation_id: row.get("investigation_id"),
+            submitted_by: row.get("submitted_by"),
+            evidence_type: row.get("evidence_type"),
+            source_label: row.get("source_label"),
+            raw_content: row.get("raw_content"),
+            file_name: row.get("file_name"),
+            verified_mime_type: row.get("verified_mime_type"),
+            file_size_bytes: row.get("file_size_bytes"),
+            file_sha256: row.get("file_sha256"),
+            provenance: row.get("provenance"),
+            metadata: row.get("metadata"),
+            created_at: row.get("created_at"),
+        }),
+    ))
+}
+
+pub async fn list_evidence(
+    State(state): State<AppState>,
+    auth: AuthContext,
+    Path(investigation_id): Path<Uuid>,
+) -> AppResult<Json<Vec<EvidenceRecord>>> {
+    let _ = verify_investigation_access(&state.db, &auth, investigation_id).await?;
+    let rows = sqlx::query(
+        r#"
+        SELECT id, investigation_id, submitted_by, evidence_type, source_label, raw_content,
+               file_name, verified_mime_type, file_size_bytes, file_sha256, provenance, metadata, created_at
+        FROM evidence
+        WHERE investigation_id = $1
+        ORDER BY created_at ASC
+        "#,
+    )
+    .bind(investigation_id)
+    .fetch_all(&state.db)
+    .await?;
+
+    let items = rows
+        .into_iter()
+        .map(|row| EvidenceRecord {
+            id: row.get("id"),
+            investigation_id: row.get("investigation_id"),
+            submitted_by: row.get("submitted_by"),
+            evidence_type: row.get("evidence_type"),
+            source_label: row.get("source_label"),
+            raw_content: row.get("raw_content"),
+            file_name: row.get("file_name"),
+            verified_mime_type: row.get("verified_mime_type"),
+            file_size_bytes: row.get("file_size_bytes"),
+            file_sha256: row.get("file_sha256"),
+            provenance: row.get("provenance"),
+            metadata: row.get("metadata"),
+            created_at: row.get("created_at"),
+        })
+        .collect();
+
+    Ok(Json(items))
+}
+
+pub async fn delete_evidence(
+    State(state): State<AppState>,
+    auth: AuthContext,
+    Path(evidence_id): Path<Uuid>,
+) -> AppResult<Json<serde_json::Value>> {
+    let row = sqlx::query("SELECT investigation_id FROM evidence WHERE id = $1")
+        .bind(evidence_id)
+        .fetch_optional(&state.db)
+        .await?
+        .ok_or_else(|| AppError::NotFound("Evidence item not found".to_string()))?;
+
+    let inv_id: Uuid = row.get("investigation_id");
+    let _ = verify_investigation_access(&state.db, &auth, inv_id).await?;
+
+    sqlx::query("DELETE FROM evidence WHERE id = $1")
+        .bind(evidence_id)
+        .execute(&state.db)
+        .await?;
+
+    Ok(Json(json!({ "deleted": true, "id": evidence_id })))
+}
+
+pub async fn get_investigation_graph(
+    State(state): State<AppState>,
+    auth: AuthContext,
+    Path(investigation_id): Path<Uuid>,
+) -> AppResult<Json<crate::correlation::AttackChainGraph>> {
+    let _ = verify_investigation_access(&state.db, &auth, investigation_id).await?;
+    let graph = load_correlation_graph(&state.db, investigation_id).await?;
+    Ok(Json(graph))
+}
+
+pub async fn get_investigation_timeline(
+    State(state): State<AppState>,
+    auth: AuthContext,
+    Path(investigation_id): Path<Uuid>,
+) -> AppResult<Json<Vec<serde_json::Value>>> {
+    let _ = verify_investigation_access(&state.db, &auth, investigation_id).await?;
+    let rows = sqlx::query(
+        r#"
+        SELECT id, event_type, title, description, provenance, occurred_at
+        FROM investigation_timeline
+        WHERE investigation_id = $1
+        ORDER BY occurred_at ASC
+        "#,
+    )
+    .bind(investigation_id)
+    .fetch_all(&state.db)
+    .await?;
+
+    Ok(Json(
+        rows.into_iter()
+            .map(|r| {
+                json!({
+                    "id": r.get::<Uuid, _>("id"),
+                    "event_type": r.get::<String, _>("event_type"),
+                    "title": r.get::<String, _>("title"),
+                    "description": r.get::<String, _>("description"),
+                    "provenance": r.get::<String, _>("provenance"),
+                    "occurred_at": r.get::<chrono::DateTime<Utc>, _>("occurred_at"),
+                })
+            })
+            .collect(),
+    ))
+}
+
+pub async fn add_note(
+    State(state): State<AppState>,
+    auth: AuthContext,
+    Path(investigation_id): Path<Uuid>,
+    Json(payload): Json<AddNoteRequest>,
+) -> AppResult<impl IntoResponse> {
+    payload
+        .validate()
+        .map_err(|e| AppError::Validation(e.to_string()))?;
+    let _ = verify_investigation_access(&state.db, &auth, investigation_id).await?;
+
+    let row = sqlx::query(
+        "INSERT INTO investigation_notes (investigation_id, author_id, content) VALUES ($1, $2, $3) RETURNING id, content, created_at",
+    )
+    .bind(investigation_id)
+    .bind(auth.user.id)
+    .bind(payload.content.trim())
+    .fetch_one(&state.db)
+    .await?;
+
+    Ok((
+        StatusCode::CREATED,
+        Json(json!({
+            "id": row.get::<Uuid, _>("id"),
+            "content": row.get::<String, _>("content"),
+            "created_at": row.get::<chrono::DateTime<Utc>, _>("created_at"),
+        })),
+    ))
+}
+
+#[derive(Deserialize)]
+pub struct GenerateReportRequest {
+    pub format: Option<String>,
+}
+
+pub async fn generate_report(
+    State(state): State<AppState>,
+    auth: AuthContext,
+    Path(investigation_id): Path<Uuid>,
+    Json(payload): Json<GenerateReportRequest>,
+) -> AppResult<impl IntoResponse> {
+    let _ = verify_investigation_access(&state.db, &auth, investigation_id).await?;
+    let format = payload
+        .format
+        .as_deref()
+        .map(|f| if f.eq_ignore_ascii_case("pdf") { "pdf" } else { "json" })
+        .unwrap_or("json");
+
+    let report_json = build_investigation_json_report(&state.db, investigation_id).await?;
+    let pdf_bytes = if format == "pdf" {
+        Some(render_pdf_report(&report_json)?)
+    } else {
+        None
+    };
+
+    let report_id: Uuid = sqlx::query_scalar(
+        "INSERT INTO investigation_reports (investigation_id, generated_by, format, report_json, pdf_bytes) VALUES ($1, $2, $3, $4, $5) RETURNING id",
+    )
+    .bind(investigation_id)
+    .bind(auth.user.id)
+    .bind(format)
+    .bind(&report_json)
+    .bind(pdf_bytes)
+    .fetch_one(&state.db)
+    .await?;
+
+    Ok((
+        StatusCode::CREATED,
+        Json(json!({
+            "report_id": report_id,
+            "investigation_id": investigation_id,
+            "format": format,
+            "download_url": format!("/api/v1/reports/{report_id}"),
+        })),
+    ))
+}
+
+pub async fn get_report(
+    State(state): State<AppState>,
+    auth: AuthContext,
+    Path(report_id): Path<Uuid>,
+) -> AppResult<impl IntoResponse> {
+    let row = sqlx::query(
+        "SELECT investigation_id, format, report_json, pdf_bytes, created_at FROM investigation_reports WHERE id = $1",
+    )
+    .bind(report_id)
+    .fetch_optional(&state.db)
+    .await?
+    .ok_or_else(|| AppError::NotFound("Report not found".to_string()))?;
+
+    let inv_id: Uuid = row.get("investigation_id");
+    let _ = verify_investigation_access(&state.db, &auth, inv_id).await?;
+
+    let format: String = row.get("format");
+    if format == "pdf" {
+        let bytes: Option<Vec<u8>> = row.get("pdf_bytes");
+        let pdf = bytes.ok_or_else(|| AppError::Internal("Missing PDF payload".to_string()))?;
+        return Ok((
+            StatusCode::OK,
+            [
+                (header::CONTENT_TYPE, "application/pdf".to_string()),
+                (
+                    header::CONTENT_DISPOSITION,
+                    format!("attachment; filename=\"trustgap-report-{report_id}.pdf\""),
+                ),
+            ],
+            pdf,
+        )
+            .into_response());
+    }
+
+    let json_val: Option<serde_json::Value> = row.get("report_json");
+    Ok(Json(json_val.unwrap_or_else(|| json!({}))).into_response())
+}

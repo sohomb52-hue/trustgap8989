@@ -1,0 +1,6 @@
+{
+  "name": "TRUSTGAP",
+  "description": "Cybersecurity investigation and social-engineering attack chain reconstruction platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

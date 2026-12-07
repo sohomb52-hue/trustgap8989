@@ -1,0 +1,25 @@
+{
+  "name": "@trustgap/embed",
+  "version": "0.1.0",
+  "description": "Independently embeddable TRUSTGAP cybersecurity investigation widget for React, vanilla JS, Web Components, and iframes.",
+  "type": "module",
+  "main": "./dist/trustgap-embed.cjs",
+  "module": "./dist/trustgap-embed.js",
+  "exports": {
+    ".": {
+      "import": "./src/index.js",
+      "style": "./src/embed.css"
+    }
+  },
+  "scripts": {
+    "build": "vite build"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.1.1",
+    "vite": "^8.3.0"
+  }
+}
